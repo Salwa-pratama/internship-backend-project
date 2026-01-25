@@ -1,9 +1,9 @@
 package main
 
 import (
-	"starter-wahcah-be/config"
-	"starter-wahcah-be/internal/modules/auth/login"
-	"starter-wahcah-be/internal/router"
+	"be-wahcah-cbt/config"
+	"be-wahcah-cbt/internal/modules/auth/login"
+	"be-wahcah-cbt/internal/router"
 
 	"github.com/gofiber/fiber/v2"
 )

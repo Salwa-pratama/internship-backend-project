@@ -1,7 +1,7 @@
 package router
 
 import (
-	"starter-wahcah-be/internal/modules/auth/login"
+	"be-wahcah-cbt/internal/modules/auth/login"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"

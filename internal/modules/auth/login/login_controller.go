@@ -1,7 +1,7 @@
 package login
 
 import (
-	"starter-wahcah-be/internal/util"
+	"be-wahcah-cbt/internal/util"
 
 	"github.com/gofiber/fiber/v2"
 )

@@ -1,5 +1,5 @@
 {
-  "name": "Go Starter V2",
+  "name": "Wahcah CBT BE",
   "dockerComposeFile": "compose.yaml",
   "service": "app",
   "workspaceFolder": "/app",

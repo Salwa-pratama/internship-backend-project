@@ -2,7 +2,7 @@ package login
 
 import (
 	"errors"
-	"starter-wahcah-be/internal/util"
+	"be-wahcah-cbt/internal/util"
 )
 
 type Service interface {

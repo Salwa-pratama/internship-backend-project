@@ -1,11 +1,11 @@
 # Build dockerfile
 ```bash
-podman build -t my-go-starter-img -f .devcontainer/Dockerfile .
+podman build -t cbt-wahcah-img -f .devcontainer/Dockerfile .
 ```
 
 # 1. Inisialisasi Module (jika belum)
 ```bash
-go mod init starter-wahcah-be
+go mod init be-wahcah-cbt
 ```
 
 # 2. Download Library Utama
