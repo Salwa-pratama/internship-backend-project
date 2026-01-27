@@ -1,0 +1,56 @@
+services:
+  app-test:
+    image: cbt-wahcah-img
+    pull_policy: never
+    container_name: cbt_app_test
+    command: sleep infinity
+    volumes:
+      - ../:/app:Z
+    environment:
+      - DB_HOST=db-test
+      - DB_PORT=3306
+      - DB_USER=test_user
+      - DB_PASS=test_pass
+      - DB_NAME=cbt_test_db
+      - APP_PORT=8080
+    ports:
+      - "9195:8080"     # beda port
+    depends_on:
+      - db-test
+    networks:
+      - cbt-test-network
+
+  db-test:
+    image: mysql:8.0
+    container_name: cbt_db_test
+    environment:
+      MYSQL_DATABASE: cbt_test_db
+      MYSQL_USER: test_user
+      MYSQL_PASSWORD: test_pass
+      MYSQL_ROOT_PASSWORD: testroot
+    volumes:
+      - mysql_cbt_test_data:/var/lib/mysql:Z
+    networks:
+      - cbt-test-network
+
+  phpmyadmin-test:
+    image: phpmyadmin:latest
+    container_name: cbt_pma_test
+    ports:
+      - "9196:80"      # beda port
+    environment:
+      PMA_HOST: db-test
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: testroot
+    depends_on:
+      - db-test
+    networks:
+      - cbt-test-network
+
+volumes:
+  mysql_cbt_test_data:
+    driver: local
+
+networks:
+  cbt-test-network:
+    driver: bridge
