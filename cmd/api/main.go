@@ -2,6 +2,7 @@ package main
 
 import (
 	"be-wahcah-cbt/config"
+	forgotpassword "be-wahcah-cbt/internal/modules/auth/forgot-password"
 	"be-wahcah-cbt/internal/modules/auth/login"
 	"be-wahcah-cbt/internal/router"
 
@@ -13,7 +14,7 @@ func main() {
 	db := config.NewDatabase()
 
 	// 2. Auto Migrate (Hanya di dev environment)
-	db.AutoMigrate(&login.User{})
+	db.AutoMigrate(&login.User{}, &forgotpassword.PasswordReset{})
 
 	// 3. Init App
 	app := fiber.New()

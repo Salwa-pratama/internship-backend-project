@@ -1,6 +1,7 @@
 package router
 
 import (
+	"be-wahcah-cbt/internal/modules/auth/forgot-password"
 	"be-wahcah-cbt/internal/modules/auth/login"
 
 	"github.com/gofiber/fiber/v2"
@@ -15,4 +16,5 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 
 	// Panggil Resepsionis Login
 	login.InitRoutes(api, db)
+	forgotpassword.InitRoutes(api, db)
 }
