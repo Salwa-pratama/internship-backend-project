@@ -14,7 +14,18 @@ func main() {
 	db := config.NewDatabase()
 
 	// 2. Auto Migrate (Hanya di dev environment)
-	db.AutoMigrate(&login.User{}, &forgotpassword.PasswordReset{})
+	db.AutoMigrate(
+		&login.Role{},
+		&login.Permission{},
+		&login.User{},
+		&login.Institution{},
+		&login.Participant{},
+	)
+
+	// Seeder
+	if err := config.SeedRoles(db); err != nil {
+		panic(err)
+	}
 
 	// 3. Init App
 	app := fiber.New()
