@@ -38,5 +38,8 @@ func (s *service) ForgotPassword(email string) {
 	_ = s.repo.SaveResetToken(reset)
 
 	link := fmt.Sprintf("%s/reset-password?token=%s", s.frontendURL, token)
-	util.SendResetPassword(user.Email, link)
+	err = util.SendResetPassword(user.Email, link)
+	if err != nil {
+		fmt.Println("[SMTP ERROR]", err.Error())
+	}
 }
