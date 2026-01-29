@@ -1,4 +1,4 @@
-package config
+package seeding
 
 import (
 	"be-wahcah-cbt/internal/modules/auth/login"

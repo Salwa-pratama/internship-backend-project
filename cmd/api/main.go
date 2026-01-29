@@ -2,7 +2,9 @@ package main
 
 import (
 	"be-wahcah-cbt/config"
-	"be-wahcah-cbt/internal/modules/auth/login"
+	"be-wahcah-cbt/internal/database/migrations"
+	"be-wahcah-cbt/internal/database/seeding"
+
 	"be-wahcah-cbt/internal/router"
 
 	"github.com/gofiber/fiber/v2"
@@ -13,19 +15,16 @@ func main() {
 	db := config.NewDatabase()
 
 	// 2. Auto Migrate (Hanya di dev environment)
-	db.AutoMigrate(
-		&login.Role{},
-		&login.Permission{},
-		&login.User{},
-		&login.Institution{},
-		&login.Participant{},
-	)
+	migrations.Migration001(db)
 
-	// Seeder
-	if err := config.SeedRoles(db); err != nil {
+	// Seeder roles, note : Hanya di dev environment
+	if err := seeding.SeedRoles(db); err != nil {
 		panic(err)
 	}
-
+	// Seeder , note : Hanya di dev environment
+	if err := seeding.SeedUsers(db); err != nil {
+		panic(err)
+	}
 	// 3. Init App
 	app := fiber.New()
 
