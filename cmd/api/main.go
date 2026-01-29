@@ -22,7 +22,7 @@ func main() {
 	)
 
 	// Seeder
-	if err := config.SeedRoles(db); err != nil {
+	if err := config.SeedAll(db); err != nil {
 		panic(err)
 	}
 
