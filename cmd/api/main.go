@@ -2,7 +2,7 @@ package main
 
 import (
 	"be-wahcah-cbt/config"
-	"be-wahcah-cbt/internal/modules/auth/login"
+	"be-wahcah-cbt/internal/modules/billing/packages"
 	"be-wahcah-cbt/internal/router"
 
 	"github.com/gofiber/fiber/v2"
@@ -13,7 +13,7 @@ func main() {
 	db := config.NewDatabase()
 
 	// 2. Auto Migrate (Hanya di dev environment)
-	db.AutoMigrate(&login.User{})
+	db.AutoMigrate(&packages.Package{})
 
 	// 3. Init App
 	app := fiber.New()
