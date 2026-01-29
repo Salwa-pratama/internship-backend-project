@@ -2,6 +2,7 @@ package main
 
 import (
 	"be-wahcah-cbt/config"
+	"be-wahcah-cbt/internal/modules/auth/login"
 	"be-wahcah-cbt/internal/modules/billing/packages"
 	"be-wahcah-cbt/internal/router"
 
@@ -13,7 +14,19 @@ func main() {
 	db := config.NewDatabase()
 
 	// 2. Auto Migrate (Hanya di dev environment)
-	db.AutoMigrate(&packages.Package{})
+	db.AutoMigrate(
+		&packages.Package{},
+		&login.Role{},
+		&login.Permission{},
+		&login.User{},
+		&login.Institution{},
+		&login.Participant{},
+	)
+
+	// Seeder
+	if err := config.SeedRoles(db); err != nil {
+		panic(err)
+	}
 
 	// 3. Init App
 	app := fiber.New()
