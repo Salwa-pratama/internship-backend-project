@@ -1,4 +1,4 @@
-package packages
+package edit_packages
 
 import (
 	"be-wahcah-cbt/internal/util"
@@ -12,8 +12,8 @@ type Controller struct {
 	service Service
 }
 
-// NewPackageController creates a new package controller instance
-func NewPackageController(service Service) *Controller {
+// NewEditPackageController creates a new package controller instance
+func NewEditPackageController(service Service) *Controller {
 	return &Controller{service: service}
 }
 

@@ -1,4 +1,4 @@
-package packages
+package edit_packages
 
 // Service defines the interface for package business logic
 type Service interface {
@@ -10,8 +10,8 @@ type service struct {
 	repo Repository
 }
 
-// NewPackageService creates a new package service instance
-func NewPackageService(repo Repository) Service {
+// NewEditPackageService creates a new package service instance
+func NewEditPackageService(repo Repository) Service {
 	return &service{repo: repo}
 }
 

@@ -1,4 +1,4 @@
-package packages
+package edit_packages
 
 import "gorm.io/gorm"
 
@@ -12,8 +12,8 @@ type repository struct {
 	db *gorm.DB
 }
 
-// NewPackageRepository creates a new package repository instance
-func NewPackageRepository(db *gorm.DB) Repository {
+// NewEditPackageRepository creates a new package repository instance
+func NewEditPackageRepository(db *gorm.DB) Repository {
 	return &repository{db: db}
 }
 

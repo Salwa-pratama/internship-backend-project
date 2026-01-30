@@ -1,4 +1,4 @@
-package packages
+package edit_packages
 
 // UpdatePackageRequest represents the request body for updating a package
 type UpdatePackageRequest struct {

@@ -1,4 +1,4 @@
-package packages
+package edit_packages
 
 import (
 	"time"
