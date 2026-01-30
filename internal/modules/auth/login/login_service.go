@@ -32,6 +32,7 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 	if errrole != nil {
 		return nil, errors.New("Cannot Find User")
 	}
+
 	userData := UserData {
 		Id: user.ID,
 		Name: name,
@@ -41,6 +42,7 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 			SystemRoleName: role.SystemRoleName,
 		},
 	}
+	refreshToken, err := util.GenerateRefreshToken()
 	token, err := util.GenerateToken(user.ID)
 	if err != nil {
 	return nil, errors.New("failed generate token")
@@ -48,9 +50,10 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 
 	loginData := LoginData {
 		AccessToken: token,
-		RefreshToken: "",
+		RefreshToken: refreshToken,
 		User: userData,
 	}
+
 	var redirect_to string
 	switch userData.Role.SystemRoleName {
 	case "ADMIN":
@@ -64,14 +67,13 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 	default :
 		return nil, errors.New("Invalid Role")
 	}
+
 	return &LoginResponse{
 		Status: "succes",
 		Message: "Berhasil Login",
 		Data: loginData,RedirectTo:
 		redirect_to}, nil
 }
-
-
 
 func (s *service) RegisterUser(email, password string) error {
 	hashed, _ := util.HashPassword(password)
