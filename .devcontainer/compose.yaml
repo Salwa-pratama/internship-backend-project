@@ -19,7 +19,7 @@ services:
       - DB_HOST=db
       - DB_PORT=3306
       - DB_USER=cbt_user
-      - DB_PASS=cbt_pass
+      - DB_PASSWORD=cbt_pass
       - DB_NAME=cbt_db
       - APP_PORT=8080
     ports:
