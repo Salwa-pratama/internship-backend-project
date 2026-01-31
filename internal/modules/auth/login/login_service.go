@@ -40,7 +40,7 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 			ID: role.ID,
 			RoleName: role.RoleName,
 			SystemRoleName: role.SystemRoleName,
-		},
+		},	
 	}
 	refreshToken, err := util.GenerateRefreshToken()
 	token, err := util.GenerateToken(user.ID)

@@ -22,6 +22,8 @@ type LoginData struct {
 	User         UserData `json:"user"`
 }
 
+		
+
 type LoginResponse struct {
 	Status     string    `json:"status"`
 	Message    string    `json:"message"`
