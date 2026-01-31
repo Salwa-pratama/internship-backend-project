@@ -29,7 +29,7 @@ func (c *Controller) Login(ctx *fiber.Ctx) error {
 		return ctx.Status(401).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	return ctx.JSON(fiber.Map{"data": res})
+	return ctx.JSON(res)
 }
 
 // Endpoint tambahan buat bikin user pertama kali (biar bisa tes login)
