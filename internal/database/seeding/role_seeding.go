@@ -15,6 +15,7 @@ func SeedRoles(db *gorm.DB) error {
 		{RoleName: "Student",  SystemRoleName: "STUDENT"},
 	}
 
+	
 	for _, role := range roles {
 		var existing login.Role
 		err := db.Where("system_role_name = ?", role.SystemRoleName).

@@ -11,6 +11,7 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/cors"
 )
 
+
 func main() {
 	// 1. Konek DB
 	db := config.NewDatabase()
