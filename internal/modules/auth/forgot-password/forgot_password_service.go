@@ -2,9 +2,13 @@ package forgotpassword
 
 import (
 	"fmt"
-	"time"
+	"log"
+	"os"
 
+	"be-wahcah-cbt/internal/modules/auth/login"
 	"be-wahcah-cbt/internal/util"
+
+	"gorm.io/gorm"
 )
 
 type Service interface {
@@ -12,34 +16,33 @@ type Service interface {
 }
 
 type service struct {
-	repo        Repository
-	frontendURL string
+	db *gorm.DB
 }
 
-func NewService(repo Repository, frontendURL string) Service {
-	return &service{repo: repo, frontendURL: frontendURL}
+func NewForgotService(db *gorm.DB) Service {
+	return &service{db: db}
 }
 
 func (s *service) ForgotPassword(email string) {
-	user, err := s.repo.FindUserByEmail(email)
-	if err != nil || user == nil {
-		return // silent exit
-	}
+	var user login.User
 
-	token := util.GenerateRandomToken()
-	tokenHash := util.HashToken(token)
-
-	reset := &PasswordReset{
-		UserID:    user.ID,
-		TokenHash: tokenHash,
-		ExpiredAt: time.Now().Add(15 * time.Minute),
-	}
-
-	_ = s.repo.SaveResetToken(reset)
-
-	link := fmt.Sprintf("%s/reset-password?token=%s", s.frontendURL, token)
-	err = util.SendResetPassword(user.Email, link)
+	err := s.db.Where("email = ?", email).First(&user).Error
 	if err != nil {
-		fmt.Println("[SMTP ERROR]", err.Error())
+		return
 	}
+
+	token := util.GenerateUUID()
+
+	resetLink := fmt.Sprintf(
+		"%s/reset-password?token=%s",
+		os.Getenv("FRONTEND_URL"),
+		token,
+	)
+
+	if err := util.SendResetPassword(user.Email, resetLink); err != nil {
+		log.Println("SMTP ERROR:", err)
+	} else {
+		log.Println("SMTP SUCCESS: email sent to", user.Email)
+	}
+
 }

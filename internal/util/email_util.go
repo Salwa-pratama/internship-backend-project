@@ -6,34 +6,32 @@ import (
 	"os"
 )
 
+// helper spesifik untuk mengirim email reset password
 func SendResetPassword(toEmail, resetLink string) error {
-	smtpHost := os.Getenv("SMTP_HOST")
-	smtpPort := os.Getenv("SMTP_PORT")
-	fromEmail := os.Getenv("SMTP_EMAIL")
-	password := os.Getenv("SMTP_PASSWORD")
-	appName := os.Getenv("APP_NAME")
-
-	auth := smtp.PlainAuth(
-		"",
-		fromEmail,
-		password,
-		smtpHost,
+	subject := "Permintaan Reset Password Anda"
+	body := fmt.Sprintf(
+		"Halo,\n\nKlik link berikut untuk mereset password Anda: %s\n\nTerima kasih.",
+		resetLink,
 	)
 
-	subject := fmt.Sprintf("Subject: Reset Password %s\r\n", appName)
+	// Memanggil fungsi internal untuk mengirim email
+	return sendEmailFromEnv(toEmail, subject, body)
+}
 
-	body := fmt.Sprintf(`
+// mengambil detail SMTP dari .env
+func sendEmailFromEnv(to, subject, body string) error {
+	smtpHost := os.Getenv("SMTP_HOST")
+	smtpPort := os.Getenv("SMTP_PORT")
+	smtpUser := os.Getenv("SMTP_USER")
+	smtpPass := os.Getenv("SMTP_PASS")
+	smtpFrom := os.Getenv("SMTP_FROM")
 
-Silakan buka link berikut untuk mengatur ulang password:
-%s
+	auth := smtp.PlainAuth("", smtpUser, smtpPass, smtpHost)
 
-Link ini berlaku selama 15 menit.
+	// Format pesan RFC 822 agar tidak dianggap spam atau format rusak
+	header := fmt.Sprintf("To: %s\r\nFrom: %s\r\nSubject: %s\r\n\r\n", to, smtpFrom, subject)
+	msg := []byte(header + body)
 
-%s
-`, resetLink, appName)
-
-	msg := []byte(subject + "\r\n" + body)
-
-	addr := smtpHost + ":" + smtpPort
-	return smtp.SendMail(addr, auth, fromEmail, []string{toEmail}, msg)
+	addr := fmt.Sprintf("%s:%s", smtpHost, smtpPort)
+	return smtp.SendMail(addr, auth, smtpFrom, []string{to}, msg)
 }

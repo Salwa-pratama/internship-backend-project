@@ -46,3 +46,6 @@ profile.out
 mysql_data/
 pg_data/
 redis_data/
+
+go.mod
+go.sum

@@ -2,7 +2,6 @@ package main
 
 import (
 	"be-wahcah-cbt/config"
-	forgotpassword "be-wahcah-cbt/internal/modules/auth/forgot-password"
 	"be-wahcah-cbt/internal/modules/auth/login"
 	"be-wahcah-cbt/internal/router"
 

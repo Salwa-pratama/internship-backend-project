@@ -10,7 +10,7 @@ type Controller struct {
 	service Service
 }
 
-func NewController(service Service) *Controller {
+func NewForgotController(service Service) *Controller {
 	return &Controller{service}
 }
 
@@ -32,7 +32,7 @@ func (c *Controller) ForgotPassword(ctx *fiber.Ctx) error {
 	c.service.ForgotPassword(req.Email)
 
 	return ctx.JSON(fiber.Map{
-		"message": "Jika email terdaftar, link reset password telah dikirim",
+		"message": "Link reset password telah dikirim",
 		"status":  "OK",
 	})
 }
