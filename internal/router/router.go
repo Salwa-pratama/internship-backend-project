@@ -2,7 +2,6 @@ package router
 
 import (
 	"be-wahcah-cbt/internal/modules/auth/login"
-	"be-wahcah-cbt/internal/modules/billing/packages"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
@@ -16,6 +15,5 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 
 	// Panggil Resepsionis Login
 	login.InitRoutes(api, db)
-	// panggil resepsionis billings
-	packages.InitRoutes(api, db)
+
 }
