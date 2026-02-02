@@ -18,13 +18,9 @@ func main() {
 	// 2. Auto Migrate (Hanya di dev environment)
 	migrations.Migration001(db)
 
-	// Seeder roles, note : Hanya di dev environment
-	if err := seeding.SeedRoles(db); err != nil {
-		panic(err)
-	}
-	// Seeder , note : Hanya di dev environment
-	if err := seeding.SeedUsers(db); err != nil {
-		panic(err)
+	// Seeder
+	if err := seeding.SeedAll(db); err != nil {
+		panic("Seeding failed: " + err.Error())
 	}
 	// 3. Init App
 	app := fiber.New()

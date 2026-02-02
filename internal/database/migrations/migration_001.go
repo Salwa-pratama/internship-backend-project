@@ -1,18 +1,17 @@
 package migrations
 
 import (
-	"be-wahcah-cbt/internal/modules/auth/login"
+	"be-wahcah-cbt/internal/models"
 
 	"gorm.io/gorm"
 )
 
 func Migration001(db *gorm.DB) {
 	db.AutoMigrate(
-		&login.Role{},
-		&login.Permission{},
-		&login.Institution{},
-		&login.User{},
-		&login.Participant{},
+		&models.Role{},
+		&models.Permission{},
+		&models.Institution{},
+		&models.User{},
+		&models.Participant{},
 	)
 }
-
