@@ -3,7 +3,7 @@ package router
 import (
 	"be-wahcah-cbt/internal/modules/auth/login"
 //<<<<<<< HEAD
-	"be-wahcah-cbt/internal/modules/billing/packages"
+	"be-wahcah-cbt/internal/modules/billing/add_packages"
 //=======
 	"be-wahcah-cbt/internal/modules/auth/reset_password"
 //>>>>>>> main
@@ -21,9 +21,11 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 	// Panggil Resepsionis Login
 	login.InitRoutes(api, db)
 //<<<<<<< HEAD
-	packages.InitPaketRoutes(api, db)
+	// packages.InitPaketRoutes(api, db)
 //=======
 	// Reset Password
 	reset_password.InitRoutes(api, db)
 //>>>>>>> main
+
+	add_packages.InitPaketRoutes(api, db)
 }

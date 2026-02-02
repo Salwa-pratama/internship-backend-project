@@ -1,0 +1,24 @@
+package add_packages
+
+type AddPackagesRequest struct {
+	KodeSKU            string `json:"Kodesku" validate:"required,min=1,max=50"`
+	PackageName    string `json:"package_name" validate:"required,min=2,max=100"`
+	Price          int64  `json:"price" validate:"required,gte=0"`
+	RemedialChance int    `json:"remedial_chance" validate:"required,gte=0,lte=4"`
+	Status         string `json:"status" validate:"required,oneof=active inactive"`
+}
+
+type AddPackagesData struct {
+	ID             uint   `json:"id"`
+	KodeSKU            string `json:"Kodesku"`
+	PackageName    string `json:"package_name"`
+	Price          int64  `json:"price"`
+	RemedialChance int    `json:"remedial_chance"`
+	Status         string `json:"status"`
+}
+
+type AddPackagesResponse struct {
+	Status  string         `json:"status"`
+	Message string         `json:"message"`
+	Data    AddPackagesData `json:"data"`
+}
