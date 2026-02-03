@@ -7,8 +7,6 @@ import (
 
 	"be-wahcah-cbt/internal/modules/auth/login"
 	"be-wahcah-cbt/internal/util"
-
-	"gorm.io/gorm"
 )
 
 type Service interface {
@@ -16,17 +14,17 @@ type Service interface {
 }
 
 type service struct {
-	db *gorm.DB
+	repo login.Repository
 }
 
-func NewForgotService(db *gorm.DB) Service {
-	return &service{db: db}
+func NewForgotService(repo login.Repository) Service {
+	return &service{
+		repo: repo,
+	}
 }
 
 func (s *service) ForgotPassword(email string) {
-	var user login.User
-
-	err := s.db.Where("email = ?", email).First(&user).Error
+	user, err := s.repo.FindByEmail(email)
 	if err != nil {
 		return
 	}
