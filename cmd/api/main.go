@@ -3,7 +3,6 @@ package main
 import (
 	"be-wahcah-cbt/config"
 	"be-wahcah-cbt/internal/modules/auth/login"
-
 	"be-wahcah-cbt/internal/router"
 
 	"github.com/gofiber/fiber/v2"
@@ -13,11 +12,7 @@ func main() {
 	// 1. Konek DB
 	db := config.NewDatabase()
 
-// 2. Auto Migrate (Hanya di dev environment)
-db.AutoMigrate(&login.User{})
-
-
-
+	// 2. Auto Migrate (Hanya di dev environment)
 	db.AutoMigrate(
 		&login.Role{},
 		&login.Permission{},
@@ -27,10 +22,9 @@ db.AutoMigrate(&login.User{})
 	)
 
 	// Seeder
-	if err := config.SeedRoles(db); err != nil {
+	if err := config.SeedAll(db); err != nil {
 		panic(err)
 	}
-
 
 	// 3. Init App
 	app := fiber.New()
