@@ -1,6 +1,8 @@
+
 package login
 
 import (
+	"be-wahcah-cbt/internal/models"
 	"be-wahcah-cbt/internal/util"
 	"errors"
 )
@@ -32,25 +34,28 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 	if errrole != nil {
 		return nil, errors.New("Cannot Find User")
 	}
-	userData := UserData {
-		Id: user.ID,
+
+	userData := UserData{
+		Id:   user.ID,
 		Name: name,
 		Role: RoleDTO{
-			ID: role.ID,
-			RoleName: role.RoleName,
+			ID:             role.ID,
+			RoleName:       role.RoleName,
 			SystemRoleName: role.SystemRoleName,
 		},
 	}
+	refreshToken, err := util.GenerateRefreshToken()
 	token, err := util.GenerateToken(user.ID)
 	if err != nil {
-	return nil, errors.New("failed generate token")
+		return nil, errors.New("failed generate token")
 	}
 
-	loginData := LoginData {
-		AccessToken: token,
-		RefreshToken: "",
-		User: userData,
+	loginData := LoginData{
+		AccessToken:  token,
+		RefreshToken: refreshToken,
+		User:         userData,
 	}
+
 	var redirect_to string
 	switch userData.Role.SystemRoleName {
 	case "ADMIN":
@@ -61,20 +66,19 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 		redirect_to = "/dashboard/chairman"
 	case "STUDENT":
 		redirect_to = "/dashboard/student"
-	default :
+	default:
 		return nil, errors.New("Invalid Role")
 	}
+
 	return &LoginResponse{
-		Status: "succes",
+		Status:  "succes",
 		Message: "Berhasil Login",
-		Data: loginData,RedirectTo:
-		redirect_to}, nil
+		Data:    loginData, RedirectTo: redirect_to}, nil
 }
-
-
 
 func (s *service) RegisterUser(email, password string) error {
 	hashed, _ := util.HashPassword(password)
-	user := User{Email: email, Password: hashed}
+	user := models.User{Email: email, Password: hashed}
 	return s.repo.CreateUser(&user)
 }
+

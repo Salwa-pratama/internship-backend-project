@@ -2,11 +2,13 @@ package main
 
 import (
 	"be-wahcah-cbt/config"
-	"be-wahcah-cbt/internal/modules/auth/login"
-	"be-wahcah-cbt/internal/modules/billing/list_packages"
+	"be-wahcah-cbt/internal/database/migrations"
+	"be-wahcah-cbt/internal/database/seeding"
+
 	"be-wahcah-cbt/internal/router"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
 )
 
 func main() {
@@ -14,22 +16,21 @@ func main() {
 	db := config.NewDatabase()
 
 	// 2. Auto Migrate (Hanya di dev environment)
-	db.AutoMigrate(
-		&login.Role{},
-		&login.Permission{},
-		&login.User{},
-		&login.Institution{},
-		&login.Participant{},
-		&list_packages.Package{},
-	)
+	migrations.Migration001(db)
 
 	// Seeder
-	if err := config.SeedAll(db); err != nil {
-		panic(err)
+	if err := seeding.SeedAll(db); err != nil {
+		panic("Seeding failed: " + err.Error())
 	}
-
 	// 3. Init App
 	app := fiber.New()
+
+	// Method allowrd
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: "*",
+		AllowMethods: "GET,POST,PUT,DELETE,OPTIONS",
+		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
+	}))
 
 	// 4. Setup Routes
 	router.SetupRoutes(app, db)

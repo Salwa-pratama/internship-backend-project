@@ -3,6 +3,7 @@ package router
 import (
 	"be-wahcah-cbt/internal/modules/auth/login"
 	"be-wahcah-cbt/internal/modules/auth/reset_password"
+	"be-wahcah-cbt/internal/modules/auth/role"
 	"be-wahcah-cbt/internal/modules/billing/list_packages"
 
 	"github.com/gofiber/fiber/v2"
@@ -19,5 +20,8 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 	login.InitRoutes(api, db)
 	// Reset Password
 	reset_password.InitRoutes(api, db)
+	// list Packages
 	list_packages.InitRoutes(api, db)
+	// Get Roles
+	role.RoleRouter(api, db)
 }
