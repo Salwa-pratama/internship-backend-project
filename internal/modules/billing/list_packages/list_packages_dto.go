@@ -5,12 +5,12 @@ package list_packages
 // =====================
 // Dipakai oleh controller untuk ambil query:
 // - nama_paket
-// - status
+// - status (dikirim "true" atau "false" dari frontend)
 // - page
 // - limit
 type ListPackagesRequest struct {
 	NamaPaket string
-	Status    string
+	Status    string // Tetap string agar bisa handle kosong (tampilkan semua)
 	Page      int
 	Limit     int
 }
@@ -24,7 +24,7 @@ type PackageResponse struct {
 	NamaPaket        string `json:"nama_paket"`
 	Harga            int    `json:"harga"`
 	KesempatanRemidi int    `json:"kesempatan_remidi"`
-	Status           string `json:"status"`
+	Status           bool   `json:"status"` // UPDATE: Ubah dari string ke bool
 }
 
 // =====================
