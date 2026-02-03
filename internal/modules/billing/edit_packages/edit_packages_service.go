@@ -10,13 +10,18 @@ type service struct {
 	repo Repository
 }
 
-// NewEditPackageService creates a new package service instance
+// NewPackageService creates a new package service instance
 func NewEditPackageService(repo Repository) Service {
 	return &service{repo: repo}
 }
 
-// UpdatePackage handles the business logic for updating a package
 func (s *service) UpdatePackage(kodeSKU string, req UpdatePackageRequest) error {
-	// Dummy implementation - just return success
-	return nil
+	// 1. Cek apakah data ada (opsional, tapi bagus untuk validasi)
+	_, err := s.repo.GetBySKU(kodeSKU)
+	if err != nil {
+		return err // Bisa dikembalikan sebagai ErrNotFound
+	}
+
+	// 2. Kirim ke Repo untuk update
+	return s.repo.Update(kodeSKU, &req)
 }

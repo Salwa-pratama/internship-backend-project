@@ -1,6 +1,8 @@
 package edit_packages
 
 import (
+	"be-wahcah-cbt/internal/middleware"
+
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
 )
@@ -8,16 +10,12 @@ import (
 // InitRoutes initializes package routes
 func InitRoutes(api fiber.Router, db *gorm.DB) {
 	// Wire up dependencies
-	repo := NewEditPackageRepository(db)
+	repo := NewEditPackagesRepository(db)
 	service := NewEditPackageService(repo)
-	controller := NewEditPackageController(service)
+	controller := NewEditPackagesController(service)
 
-	// Create billing group
 	billing := api.Group("/billing")
 
-	// Register routes
-	billing.Put("/packages/:id", controller.UpdatePackage)
-
 	// TODO: Add middleware.Protected() when auth is implemented
-	// billing.Put("/packages/:id", middleware.Protected(), controller.UpdatePackage)
+	billing.Put("/packages/:id", middleware.Protected(), controller.UpdatePackage)
 }

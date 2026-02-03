@@ -12,8 +12,8 @@ type Controller struct {
 	service Service
 }
 
-// NewEditPackageController creates a new package controller instance
-func NewEditPackageController(service Service) *Controller {
+// NewPackageController creates a new package controller instance
+func NewEditPackagesController(service Service) *Controller {
 	return &Controller{service: service}
 }
 
