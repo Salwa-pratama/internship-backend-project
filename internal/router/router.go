@@ -1,6 +1,7 @@
 package router
 
 import (
+	forgotpassword "be-wahcah-cbt/internal/modules/auth/forgot-password"
 	"be-wahcah-cbt/internal/modules/auth/login"
 	"be-wahcah-cbt/internal/modules/auth/reset_password"
 	"be-wahcah-cbt/internal/modules/billing/list_packages"
