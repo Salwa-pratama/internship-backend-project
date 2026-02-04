@@ -10,6 +10,12 @@ import (
 	"gorm.io/gorm"
 )
 
+// Helper function untuk mengubah int menjadi *int (Pointer)
+// Taruh ini di file yang sama atau di utils
+func intPtr(n int) *int {
+	return &n
+}
+
 // SeedAll menjalankan semua seeder dalam satu transaksi database.
 func SeedAll(db *gorm.DB) error {
 	return db.Transaction(func(tx *gorm.DB) error {
@@ -166,49 +172,59 @@ func SeedPackages(db *gorm.DB) error {
 
 	// Data Dummy Paket
 	packagesData := []models.Package{
+
 		{
 			KodeSku:          "PKG-TRIAL-001",
 			NamaPaket:        "Paket Uji Coba",
-			Harga:            0,
-			KesempatanRemidi: 0,
-			Status:           true, // Boolean TRUE
+			Harga:            intPtr(0), // Gunakan Helper
+			KesempatanRemidi: intPtr(0), // Gunakan Helper
+			Status:           true,
 		},
 		{
 			KodeSku:          "PKG-BASIC-001",
 			NamaPaket:        "Paket Reguler",
-			Harga:            50000,
-			KesempatanRemidi: 1,
-			Status:           true, // Boolean TRUE
+			Harga:            intPtr(50000),
+			KesempatanRemidi: intPtr(1),
+			Status:           true,
 		},
 		{
 			KodeSku:          "PKG-PREM-001",
 			NamaPaket:        "Paket Premium",
-			Harga:            100000,
-			KesempatanRemidi: 3,
-			Status:           true, // Boolean TRUE
+			Harga:            intPtr(100000),
+			KesempatanRemidi: intPtr(3),
+			Status:           true,
 		},
 		{
 			KodeSku:          "PKG-CORP-001",
 			NamaPaket:        "Paket Institusi",
-			Harga:            2500000,
-			KesempatanRemidi: 99,
-			Status:           true, // Boolean TRUE
+			Harga:            intPtr(2500000),
+			KesempatanRemidi: intPtr(99),
+			Status:           true,
 		},
-		// Contoh paket non-aktif
 		{
 			KodeSku:          "PKG-OLD-001",
 			NamaPaket:        "Paket Lama (Arsip)",
-			Harga:            10000,
-			KesempatanRemidi: 0,
-			Status:           false, // Boolean FALSE (Non-Aktif)
+			Harga:            intPtr(10000),
+			KesempatanRemidi: intPtr(0),
+			Status:           false,
 		},
 	}
 
 	for _, pkg := range packagesData {
-		// Logika Idempotency berdasarkan KodeSku
-		if err := db.Where("kode_sku = ?", pkg.KodeSku).FirstOrCreate(&pkg).Error; err != nil {
-			return fmt.Errorf("failed to process package %s: %w", pkg.KodeSku, err)
+		// Logika Idempotency
+		// FirstOrCreate tidak selalu bekerja baik dengan Pointer untuk pengecekan nilai,
+		// Tapi untuk KodeSku (String) aman.
+		var exist models.Package
+		err := db.Where("kode_sku = ?", pkg.KodeSku).First(&exist).Error
+
+		if err == gorm.ErrRecordNotFound {
+			if err := db.Create(&pkg).Error; err != nil {
+				return fmt.Errorf("failed to create package %s: %w", pkg.KodeSku, err)
+			}
+		} else if err != nil {
+			return fmt.Errorf("db error checking package %s: %w", pkg.KodeSku, err)
 		}
+		// Jika sudah ada, skip saja (atau update jika perlu logic update)
 	}
 
 	return nil

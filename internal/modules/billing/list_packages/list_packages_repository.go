@@ -9,6 +9,8 @@ import (
 type Repository interface {
 	FindList(namaPaket, status string, limit, offset int) ([]models.Package, error)
 	Count(namaPaket, status string) (int64, error)
+	GetBySKU(kodeSKU string) (*models.Package, error)
+	Update(kodeSKU string, pkg *models.Package) error
 }
 
 type repository struct {
@@ -55,4 +57,17 @@ func (r *repository) Count(namaPaket, status string) (int64, error) {
 	var total int64
 	err := q.Count(&total).Error
 	return total, err
+}
+
+func (r *repository) GetBySKU(kodeSKU string) (*models.Package, error) {
+	var pkg models.Package
+	err := r.db.Where("kode_sku = ?", kodeSKU).First(&pkg).Error
+	if err != nil {
+		return nil, err
+	}
+	return &pkg, nil
+}
+
+func (r *repository) Update(kodeSKU string, pkg *models.Package) error {
+	return r.db.Model(&models.Package{}).Where("kode_sku = ?", kodeSKU).Updates(pkg).Error
 }
