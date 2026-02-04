@@ -1,70 +1,3 @@
-<<<<<<< HEAD
-services:
-  app:
-    # HAPUS BAGIAN 'build:' (context & dockerfile)
-    # build: 
-    #   context: .
-    #   dockerfile: Dockerfile
-    
-    # Gunakan nama image yang sama persis dengan yang kita build tadi
-    image: cbt-wahcah-img
-    
-    # Tambahkan ini agar Podman tidak mencoba download dari internet
-    pull_policy: never
-    
-    container_name: cbt_app
-    command: sleep infinity
-    volumes:
-      - ../:/app:Z
-    environment:
-      - DB_HOST=db
-      - DB_PORT=3306
-      - DB_USER=cbt_user
-      - DB_PASSWORD=cbt_pass
-      - DB_NAME=cbt_db
-      - APP_PORT=8080
-    ports:
-      - "9095:8080"
-    depends_on:
-      - db
-    networks:
-      - cbt-network
-
-  # ... (Service db dan phpmyadmin biarkan sama, tidak perlu diubah)
-  db:
-    image: mysql:8.0
-    container_name: cbt_db
-    environment:
-      MYSQL_DATABASE: cbt_db
-      MYSQL_USER: cbt_user
-      MYSQL_PASSWORD: cbt_pass
-      MYSQL_ROOT_PASSWORD: rootpassword
-    volumes:
-      - mysql_cbt_data:/var/lib/mysql:Z
-    networks:
-      - cbt-network
-
-  phpmyadmin:
-    image: phpmyadmin:latest
-    container_name: cbt_pma
-    ports:
-      - "9096:80"
-    environment:
-      PMA_HOST: db
-      PMA_PORT: 3306
-      MYSQL_ROOT_PASSWORD: rootpassword
-    depends_on:
-      - db
-    networks:
-      - cbt-network
-
-volumes:
-  mysql_cbt_data:
-    driver: local
-
-networks:
-  cbt-network:
-=======
 services:
   app:
     # HAPUS BAGIAN 'build:' (context & dockerfile)
@@ -130,5 +63,4 @@ volumes:
 
 networks:
   cbt-network:
->>>>>>> origin/main
     driver: bridge
