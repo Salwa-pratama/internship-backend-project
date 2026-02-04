@@ -2,7 +2,7 @@ package router
 
 import (
 	"be-wahcah-cbt/internal/modules/auth/login"
-	"be-wahcah-cbt/internal/modules/auth/billing/packages/stats"
+	stats "be-wahcah-cbt/internal/modules/billing/stats_packages"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
@@ -14,20 +14,6 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 
 	api := app.Group("/api")
 
-	// Panggil Resepsionis Login
 	login.InitRoutes(api, db)
-
-	statsRepo := &stats.StatsRepository{
-		DB: db,
-	}
-
-	statsService := &stats.StatsService{
-		Repo: statsRepo,
-	}
-
-	statsController := &stats.StatsController{
-		Service: statsService,
-	}
-
-	stats.RegisterStatsRoutes(api, statsController)
+	stats.InitStatsRoutes(api, db)
 }

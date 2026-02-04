@@ -13,6 +13,7 @@ func Migration001(db *gorm.DB) {
 		&login.Institution{},
 		&login.User{},
 		&login.Participant{},
+		&login.Package{},
 	)
 }
 
