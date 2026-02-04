@@ -2,6 +2,7 @@ package edit_packages
 
 import (
 	"be-wahcah-cbt/internal/middleware"
+	"be-wahcah-cbt/internal/modules/billing/list_packages"
 
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
@@ -10,7 +11,7 @@ import (
 // InitRoutes initializes package routes
 func InitRoutes(api fiber.Router, db *gorm.DB) {
 	// Wire up dependencies
-	repo := NewEditPackagesRepository(db)
+	repo := list_packages.ListPackagesRepository(db)
 	service := NewEditPackageService(repo)
 	controller := NewEditPackagesController(service)
 
