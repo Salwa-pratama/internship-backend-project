@@ -3,6 +3,7 @@ package main
 import (
 	"be-wahcah-cbt/config"
 	"be-wahcah-cbt/internal/modules/auth/login"
+	"be-wahcah-cbt/internal/modules/billing/list_packages"
 	"be-wahcah-cbt/internal/router"
 
 	"github.com/gofiber/fiber/v2"
@@ -19,6 +20,7 @@ func main() {
 		&login.User{},
 		&login.Institution{},
 		&login.Participant{},
+		&list_packages.Package{},
 	)
 
 	// Seeder

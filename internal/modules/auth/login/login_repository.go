@@ -32,9 +32,9 @@ func (r *repository) FindRole(userId uint) (*Role, error) {
 	var participant Participant
 	err := r.db.Preload("Role").Where("user_id = ?", userId).First(&participant).Error
 	if err != nil {
-		return  nil, err
+		return nil, err
 	}
-	return  &participant.Role, nil
+	return &participant.Role, nil
 }
 
 func (r *repository) CreateUser(user *User) error {
