@@ -2,6 +2,7 @@ package add_packages
 
 import (
 	"errors"
+	"be-wahcah-cbt/internal/modules/billing/list_packages"
 )
 
 type Service interface {
@@ -21,19 +22,35 @@ func (s *service) AddPackage(req AddPackagesRequest) (AddPackagesResponse, error
 		return AddPackagesResponse{}, errors.New("remedial chance tidak boleh lebih dari 4")
 	}
 
-	pkg, err := s.repo.CreatePackage(req)
+	pkgModel := &list_packages.Package{
+		KodeSku:          req.KodeSKU,
+		NamaPaket:        req.PackageName,
+		Harga:            int(req.Price),
+		KesempatanRemidi: req.RemedialChance,
+		Status:           req.Status,
+	}
+
+	pkg, err := s.repo.CreatePackage(pkgModel)
 	if err != nil {
 		return AddPackagesResponse{}, err
 	}
 
 	data := AddPackagesData{
 		ID:             pkg.ID,
-		KodeSKU:        pkg.KodeSKU,
-		PackageName:    pkg.PackageName,
-		Price:          pkg.Price,
-		RemedialChance: pkg.RemedialChance,
+		KodeSKU:        pkg.KodeSku,
+		PackageName:    pkg.NamaPaket,
+		Price:          int64(pkg.Harga),
+		RemedialChance: pkg.KesempatanRemidi,
 		Status:         pkg.Status,
 	}
+	// data := AddPackagesData{
+	// 	ID:             pkg.ID,
+	// 	KodeSKU:        pkg.KodeSKU,
+	// 	PackageName:    pkg.PackageName,
+	// 	Price:          pkg.Price,
+	// 	RemedialChance: pkg.RemedialChance,
+	// 	Status:         pkg.Status,
+	// }
 
 	return AddPackagesResponse{
 		Status:  "success",

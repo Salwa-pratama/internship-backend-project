@@ -5,7 +5,8 @@ type AddPackagesRequest struct {
 	PackageName    string `json:"package_name" validate:"required,min=2,max=100"`
 	Price          int64  `json:"price" validate:"required,gte=0"`
 	RemedialChance int    `json:"remedial_chance" validate:"required,gte=0,lte=4"`
-	Status         string `json:"status" validate:"required,oneof=active inactive"`
+	Status           bool   `json:"status" validate:"required"`
+	//Status         bool `json:"status" validate:"required,oneof=active inactive"`
 }
 
 type AddPackagesData struct {
@@ -14,7 +15,7 @@ type AddPackagesData struct {
 	PackageName    string `json:"package_name"`
 	Price          int64  `json:"price"`
 	RemedialChance int    `json:"remedial_chance"`
-	Status         string `json:"status"`
+	Status         bool `json:"status"`
 }
 
 type AddPackagesResponse struct {
