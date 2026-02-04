@@ -4,8 +4,8 @@ package edit_packages
 type UpdatePackageRequest struct {
 	KodeSKU          string `json:"kode_sku" validate:"required"`
 	NamaPaket        string `json:"nama_paket" validate:"required"`
-	Harga            int    `json:"harga" validate:"required,min=0"`
-	KesempatanRemidi int    `json:"kesempatan_remidi" validate:"required,min=0"`
+	Harga            *int   `json:"harga"`
+	KesempatanRemidi *int   `json:"kesempatan_remidi"`
 	Status           string `json:"status" validate:"required,oneof=active inactive"`
 }
 
