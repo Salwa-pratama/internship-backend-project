@@ -5,16 +5,30 @@ import (
 	"be-wahcah-cbt/internal/modules/auth/login"
 	"be-wahcah-cbt/internal/modules/billing/list_packages"
 	"be-wahcah-cbt/internal/router"
+	"log"
+	"os"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
+	"github.com/joho/godotenv"
 )
 
 func main() {
-	// 1. Konek DB
+	if err := godotenv.Load(); err != nil {
+		log.Println("Info: No .env file found, relying on system env vars")
+	}
+
+	appEnv := os.Getenv("APP_ENV")
+	if appEnv == "" {
+		appEnv = "development"
+	}
+
+	log.Printf("Starting App in [%s] mode...", appEnv)
+
 	db := config.NewDatabase()
 
-	// 2. Auto Migrate (Hanya di dev environment)
-	db.AutoMigrate(
+	log.Println("Running AutoMigrate...")
+	err := db.AutoMigrate(
 		&login.Role{},
 		&login.Permission{},
 		&login.User{},
@@ -22,18 +36,57 @@ func main() {
 		&login.Participant{},
 		&list_packages.Package{},
 	)
-
-	// Seeder
-	if err := config.SeedAll(db); err != nil {
-		panic(err)
+	if err != nil {
+		log.Fatal("Migration failed:", err)
 	}
 
-	// 3. Init App
-	app := fiber.New()
+	if appEnv == "development" {
+		log.Println("Running Seeder (Development Mode)...")
+		if err := config.SeedAll(db); err != nil {
+			log.Printf("Warning: Seeding error: %v", err)
+		}
+	} else {
+		log.Println("Skipping Seeder (Production Mode)")
+	}
 
-	// 4. Setup Routes
+	fiberConfig := fiber.Config{
+		AppName: "Wahcah CBT API",
+	}
+
+	if appEnv == "production" {
+		fiberConfig.EnablePrintRoutes = false
+		fiberConfig.Prefork = true
+	}
+
+	app := fiber.New(fiberConfig)
+
+	var allowOrigins string
+
+	if appEnv == "development" {
+		allowOrigins = "*"
+		log.Println("CORS Policy: Allow ALL (*)")
+	} else {
+		allowOrigins = os.Getenv("ALLOWED_ORIGINS")
+		if allowOrigins == "" {
+			log.Println("WARNING: ALLOWED_ORIGINS is empty in production! defaulting to same-origin.")
+		} else {
+			log.Printf("CORS Policy: Allow specific origins (%s)", allowOrigins)
+		}
+	}
+
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: allowOrigins,
+		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
+		AllowMethods: "GET, POST, HEAD, PUT, DELETE, PATCH",
+	}))
+
 	router.SetupRoutes(app, db)
 
-	// 5. Start (Port 8080 sesuai expose dockerfile)
-	app.Listen(":8080")
+	port := os.Getenv("APP_PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	log.Printf("Server running on port %s", port)
+	app.Listen(":" + port)
 }
