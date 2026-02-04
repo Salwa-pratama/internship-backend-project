@@ -1,0 +1,54 @@
+package list_packages
+
+import "gorm.io/gorm"
+
+type Repository interface {
+	FindList(namaPaket, status string, limit, offset int) ([]Package, error)
+	Count(namaPaket, status string) (int64, error)
+}
+
+type repository struct {
+	db *gorm.DB
+}
+
+func ListPackagesRepository(db *gorm.DB) Repository {
+	return &repository{db: db}
+}
+
+func (r *repository) FindList(namaPaket, status string, limit, offset int) ([]Package, error) {
+	q := r.db.Model(&Package{})
+
+	// filter nama_paket (LIKE)
+	if namaPaket != "" {
+		q = q.Where("nama_paket LIKE ?", "%"+namaPaket+"%")
+	}
+
+	// filter status (equal)
+	if status != "" {
+		q = q.Where("status = ?", status)
+	}
+
+	var items []Package
+	err := q.
+		Order("created_at DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&items).Error
+
+	return items, err
+}
+
+func (r *repository) Count(namaPaket, status string) (int64, error) {
+	q := r.db.Model(&Package{})
+
+	if namaPaket != "" {
+		q = q.Where("nama_paket LIKE ?", "%"+namaPaket+"%")
+	}
+	if status != "" {
+		q = q.Where("status = ?", status)
+	}
+
+	var total int64
+	err := q.Count(&total).Error
+	return total, err
+}

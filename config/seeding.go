@@ -2,23 +2,38 @@ package config
 
 import (
 	"be-wahcah-cbt/internal/modules/auth/login"
+	"be-wahcah-cbt/internal/modules/billing/list_packages"
 	"fmt"
+	"log"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
 
+// SeedAll menjalankan semua seeder dalam satu transaksi database.
 func SeedAll(db *gorm.DB) error {
-	if err := SeedRoles(db); err != nil {
-		return err
-	}
-	if err := SeedUsers(db); err != nil {
-		return err
-	}
-	return nil
+	return db.Transaction(func(tx *gorm.DB) error {
+		log.Println("[Seeder] Starting seeding process...")
+
+		if err := SeedRoles(tx); err != nil {
+			return fmt.Errorf("failed to seed roles: %w", err)
+		}
+
+		if err := SeedUsers(tx); err != nil {
+			return fmt.Errorf("failed to seed users: %w", err)
+		}
+
+		if err := SeedPackages(tx); err != nil {
+			return fmt.Errorf("failed to seed packages: %w", err)
+		}
+
+		log.Println("[Seeder] All data seeded successfully!")
+		return nil
+	})
 }
 
 func SeedRoles(db *gorm.DB) error {
+	log.Println("[Seeder] Seeding Roles...")
 	roles := []login.Role{
 		{RoleName: "Admin", SystemRoleName: "ADMIN"},
 		{RoleName: "Chairman", SystemRoleName: "CHAIRMAN"},
@@ -27,16 +42,16 @@ func SeedRoles(db *gorm.DB) error {
 	}
 
 	for _, role := range roles {
-		var existing login.Role
-		err := db.Where("system_role_name = ?", role.SystemRoleName).First(&existing).Error
-		if err == gorm.ErrRecordNotFound {
-			db.Create(&role)
+		if err := db.Where("system_role_name = ?", role.SystemRoleName).FirstOrCreate(&role).Error; err != nil {
+			return err
 		}
 	}
 	return nil
 }
 
 func SeedUsers(db *gorm.DB) error {
+	log.Println("[Seeder] Seeding Institution & Users...")
+
 	// 1. Pastikan ada minimal 1 Institusi
 	institution := login.Institution{
 		Name:     "SMA Wahidin Sudirohusodo",
@@ -44,18 +59,27 @@ func SeedUsers(db *gorm.DB) error {
 		Alamat:   "Jl. Raya Pendidikan No. 1",
 		Status:   "Active",
 	}
-	db.FirstOrCreate(&institution, login.Institution{Name: institution.Name})
+
+	if err := db.Where(login.Institution{Name: institution.Name}).FirstOrCreate(&institution).Error; err != nil {
+		return err
+	}
 
 	// 2. Ambil semua roles untuk mapping
 	var roles []login.Role
-	db.Find(&roles)
+	if err := db.Find(&roles).Error; err != nil {
+		return err
+	}
+
 	roleMap := make(map[string]uint)
 	for _, r := range roles {
 		roleMap[r.SystemRoleName] = r.ID
 	}
 
 	// 3. Data User dummy
-	hashedPassword, _ := bcrypt.GenerateFromPassword([]byte("password123"), bcrypt.DefaultCost)
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("password123"), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("failed to hash password: %w", err)
+	}
 
 	usersData := []struct {
 		FirstName string
@@ -78,30 +102,93 @@ func SeedUsers(db *gorm.DB) error {
 		username := fmt.Sprintf("%s%d", d.FirstName, i+1)
 		email := fmt.Sprintf("%s@example.com", username)
 
-		user := login.User{
-			FirstName: d.FirstName,
-			LastName:  d.LastName,
-			Email:     email,
-			Username:  username,
-			Password:  string(hashedPassword),
-			IsActive:  1,
-		}
+		var user login.User
 
-		// Check if user already exists
-		var existingUser login.User
-		if err := db.Where("email = ?", email).First(&existingUser).Error; err == gorm.ErrRecordNotFound {
-			// Create User
+		// Cek User existence
+		err := db.Where("email = ?", email).First(&user).Error
+		if err == gorm.ErrRecordNotFound {
+			user = login.User{
+				FirstName: d.FirstName,
+				LastName:  d.LastName,
+				Email:     email,
+				Username:  username,
+				Password:  string(hashedPassword),
+				IsActive:  1,
+			}
 			if err := db.Create(&user).Error; err != nil {
 				return err
 			}
+			log.Printf("   -> Created user: %s (%s)\n", user.Username, d.RoleKey)
+		} else if err != nil {
+			return err
+		}
 
-			// Create Participant (Relasi User - Institution - Role)
-			participant := login.Participant{
+		// 4. Pastikan Relasi Participant
+		var participant login.Participant
+		err = db.Where("user_id = ? AND institution_id = ?", user.ID, institution.ID).First(&participant).Error
+
+		if err == gorm.ErrRecordNotFound {
+			participant = login.Participant{
 				UserID:        user.ID,
 				InstitutionID: institution.ID,
 				RoleID:        roleMap[d.RoleKey],
 			}
-			db.Create(&participant)
+			if err := db.Create(&participant).Error; err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+func SeedPackages(db *gorm.DB) error {
+	log.Println("[Seeder] Seeding Packages...")
+
+	// Data Dummy Paket
+	packagesData := []list_packages.Package{
+		{
+			KodeSku:          "PKG-TRIAL-001",
+			NamaPaket:        "Paket Uji Coba",
+			Harga:            0,
+			KesempatanRemidi: 0,
+			Status:           true, // Boolean TRUE
+		},
+		{
+			KodeSku:          "PKG-BASIC-001",
+			NamaPaket:        "Paket Reguler",
+			Harga:            50000,
+			KesempatanRemidi: 1,
+			Status:           true, // Boolean TRUE
+		},
+		{
+			KodeSku:          "PKG-PREM-001",
+			NamaPaket:        "Paket Premium",
+			Harga:            100000,
+			KesempatanRemidi: 3,
+			Status:           true, // Boolean TRUE
+		},
+		{
+			KodeSku:          "PKG-CORP-001",
+			NamaPaket:        "Paket Institusi",
+			Harga:            2500000,
+			KesempatanRemidi: 99,
+			Status:           true, // Boolean TRUE
+		},
+		// Contoh paket non-aktif
+		{
+			KodeSku:          "PKG-OLD-001",
+			NamaPaket:        "Paket Lama (Arsip)",
+			Harga:            10000,
+			KesempatanRemidi: 0,
+			Status:           false, // Boolean FALSE (Non-Aktif)
+		},
+	}
+
+	for _, pkg := range packagesData {
+		// Logika Idempotency berdasarkan KodeSku
+		if err := db.Where("kode_sku = ?", pkg.KodeSku).FirstOrCreate(&pkg).Error; err != nil {
+			return fmt.Errorf("failed to process package %s: %w", pkg.KodeSku, err)
 		}
 	}
 
