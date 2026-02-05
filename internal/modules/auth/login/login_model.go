@@ -67,3 +67,10 @@ type Institution struct {
 }
 
 
+// Model Package (untuk billing / stats)
+type Package struct {
+	gorm.Model
+	Name      string `gorm:"type:varchar(100);not null"`
+	Status    string `gorm:"type:varchar(20);default:'ACTIVE'"`
+	SoldCount int64  `gorm:"default:0"`
+}
