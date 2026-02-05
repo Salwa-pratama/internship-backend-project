@@ -1,6 +1,8 @@
 package stats_packages
 
 import (
+	"be-wahcah-cbt/internal/middleware"
+
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
 )
@@ -13,5 +15,5 @@ func InitStatsRoutes(router fiber.Router, db *gorm.DB) {
 	billing := router.Group("/billing")
 	packages := billing.Group("/packages")
 
-	packages.Get("/stats", controller.GetStats)
+	packages.Get("/stats", middleware.Protected(), controller.GetStats)
 }

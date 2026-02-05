@@ -5,6 +5,8 @@ import "gorm.io/gorm"
 type Repository interface {
 	FindList(namaPaket, status string, limit, offset int) ([]Package, error)
 	Count(namaPaket, status string) (int64, error)
+	GetBySKU(kodeSKU string) (*Package, error)
+	Update(kodeSKU string, pkg *Package) error
 }
 
 type repository struct {
@@ -51,4 +53,17 @@ func (r *repository) Count(namaPaket, status string) (int64, error) {
 	var total int64
 	err := q.Count(&total).Error
 	return total, err
+}
+
+func (r *repository) GetBySKU(kodeSKU string) (*Package, error) {
+	var pkg Package
+	err := r.db.Where("kode_sku = ?", kodeSKU).First(&pkg).Error
+	if err != nil {
+		return nil, err
+	}
+	return &pkg, nil
+}
+
+func (r *repository) Update(kodeSKU string, pkg *Package) error {
+	return r.db.Model(&Package{}).Where("kode_sku = ?", kodeSKU).Updates(pkg).Error
 }

@@ -94,5 +94,13 @@ request raw body :
 ```json
 {"email": "admin@example.com", "password": "password123"}
 ```
+# Building Binary
 
+<<<<<<< HEAD
 >>>>>>> origin/main
+=======
+```bash
+go build -o cbt-app cmd/api/main.go
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o cbt-app cmd/api/main.go
+```
+>>>>>>> main
