@@ -1,12 +1,9 @@
-<<<<<<< HEAD
 # Build dockerfile
-
 ```bash
 podman build -t cbt-wahcah-img -f .devcontainer/Dockerfile .
 ```
 
 # 1. Inisialisasi Module (jika belum)
-
 ```bash
 go mod init be-wahcah-cbt
 ```
@@ -31,13 +28,11 @@ go mod tidy
 ```
 
 # jalankan
-
 ```bash
 air
 ```
 
 ---
-
 # Test endpoint
 
 ```url
@@ -96,11 +91,9 @@ request raw body :
 ```
 # Building Binary
 
-<<<<<<< HEAD
->>>>>>> origin/main
 =======
 ```bash
 go build -o cbt-app cmd/api/main.go
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o cbt-app cmd/api/main.go
 ```
->>>>>>> main
+

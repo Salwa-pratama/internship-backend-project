@@ -1,6 +1,9 @@
 package edit_packages
 
-import "be-wahcah-cbt/internal/modules/billing/list_packages"
+import (
+	"be-wahcah-cbt/internal/models"
+	"be-wahcah-cbt/internal/modules/billing/list_packages"
+)
 
 // Service defines the interface for package business logic
 type Service interface {
@@ -27,7 +30,7 @@ func (s *service) UpdatePackage(kodeSKU string, req UpdatePackageRequest) error 
 	// 2. Map DTO ke Model
 	statusBool := req.Status == "active"
 
-	pkg := &list_packages.Package{
+	pkg := &models.Package{
 		NamaPaket:        req.NamaPaket,
 		Harga:            req.Harga,
 		KesempatanRemidi: req.KesempatanRemidi,

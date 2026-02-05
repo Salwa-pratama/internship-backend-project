@@ -1,7 +1,7 @@
 package add_packages
 
 import (
-	"be-wahcah-cbt/internal/modules/billing/list_packages"
+	"be-wahcah-cbt/internal/models"
 	"errors"
 )
 
@@ -29,7 +29,7 @@ func (s *service) AddPackage(req AddPackagesRequest) (AddPackagesResponse, error
 	priceVal := int(req.Price)        // Konversi int64 -> int
 	remedialVal := req.RemedialChance // Sudah int
 
-	pkgModel := &list_packages.Package{
+	pkgModel := &models.Package{
 		KodeSku:          req.KodeSKU,
 		NamaPaket:        req.PackageName,
 		Harga:            &priceVal,    // Ambil alamat memori (Pointer)

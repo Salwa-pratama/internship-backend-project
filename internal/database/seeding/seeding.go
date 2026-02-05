@@ -1,8 +1,8 @@
-package config
+package seeding
 
 import (
-	"be-wahcah-cbt/internal/modules/auth/login"
-	"be-wahcah-cbt/internal/modules/billing/list_packages"
+	"be-wahcah-cbt/internal/models"
+
 	"fmt"
 	"log"
 
@@ -40,7 +40,8 @@ func SeedAll(db *gorm.DB) error {
 
 func SeedRoles(db *gorm.DB) error {
 	log.Println("[Seeder] Seeding Roles...")
-	roles := []login.Role{
+
+	roles := []models.Role{
 		{RoleName: "Admin", SystemRoleName: "ADMIN"},
 		{RoleName: "Chairman", SystemRoleName: "CHAIRMAN"},
 		{RoleName: "Proktor", SystemRoleName: "PROKTOR"},
@@ -48,10 +49,13 @@ func SeedRoles(db *gorm.DB) error {
 	}
 
 	for _, role := range roles {
-		if err := db.Where("system_role_name = ?", role.SystemRoleName).FirstOrCreate(&role).Error; err != nil {
+		if err := db.
+			Where("system_role_name = ?", role.SystemRoleName).
+			FirstOrCreate(&role).Error; err != nil {
 			return err
 		}
 	}
+
 	return nil
 }
 
@@ -59,19 +63,21 @@ func SeedUsers(db *gorm.DB) error {
 	log.Println("[Seeder] Seeding Institution & Users...")
 
 	// 1. Pastikan ada minimal 1 Institusi
-	institution := login.Institution{
+	institution := models.Institution{
 		Name:     "SMA Wahidin Sudirohusodo",
 		Category: "Sekolah Menengah Atas",
 		Alamat:   "Jl. Raya Pendidikan No. 1",
 		Status:   "Active",
 	}
 
-	if err := db.Where(login.Institution{Name: institution.Name}).FirstOrCreate(&institution).Error; err != nil {
+	if err := db.
+		Where("name = ?", institution.Name).
+		FirstOrCreate(&institution).Error; err != nil {
 		return err
 	}
 
 	// 2. Ambil semua roles untuk mapping
-	var roles []login.Role
+	var roles []models.Role
 	if err := db.Find(&roles).Error; err != nil {
 		return err
 	}
@@ -82,7 +88,10 @@ func SeedUsers(db *gorm.DB) error {
 	}
 
 	// 3. Data User dummy
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("password123"), bcrypt.DefaultCost)
+	hashedPassword, err := bcrypt.GenerateFromPassword(
+		[]byte("password123"),
+		bcrypt.DefaultCost,
+	)
 	if err != nil {
 		return fmt.Errorf("failed to hash password: %w", err)
 	}
@@ -108,38 +117,48 @@ func SeedUsers(db *gorm.DB) error {
 		username := fmt.Sprintf("%s%d", d.FirstName, i+1)
 		email := fmt.Sprintf("%s@example.com", username)
 
-		var user login.User
-
-		// Cek User existence
+		var user models.User
 		err := db.Where("email = ?", email).First(&user).Error
-		if err == gorm.ErrRecordNotFound {
-			user = login.User{
-				FirstName: d.FirstName,
-				LastName:  d.LastName,
-				Email:     email,
-				Username:  username,
-				Password:  string(hashedPassword),
-				IsActive:  1,
-			}
-			if err := db.Create(&user).Error; err != nil {
+
+		if err != nil {
+			if err == gorm.ErrRecordNotFound {
+				user = models.User{
+					FirstName: d.FirstName,
+					LastName:  d.LastName,
+					Email:     email,
+					Username:  username,
+					Password:  string(hashedPassword),
+					IsActive:  1,
+				}
+
+				if err := db.Create(&user).Error; err != nil {
+					return err
+				}
+
+				log.Printf("   -> Created user: %s (%s)\n", user.Username, d.RoleKey)
+			} else {
 				return err
 			}
-			log.Printf("   -> Created user: %s (%s)\n", user.Username, d.RoleKey)
-		} else if err != nil {
-			return err
 		}
 
-		// 4. Pastikan Relasi Participant
-		var participant login.Participant
-		err = db.Where("user_id = ? AND institution_id = ?", user.ID, institution.ID).First(&participant).Error
+		// 4. Pastikan Relasi Participant (User - Institution - Role)
+		var participant models.Participant
+		err = db.
+			Where("user_id = ? AND institution_id = ?", user.ID, institution.ID).
+			First(&participant).Error
 
-		if err == gorm.ErrRecordNotFound {
-			participant = login.Participant{
-				UserID:        user.ID,
-				InstitutionID: institution.ID,
-				RoleID:        roleMap[d.RoleKey],
-			}
-			if err := db.Create(&participant).Error; err != nil {
+		if err != nil {
+			if err == gorm.ErrRecordNotFound {
+				participant = models.Participant{
+					UserID:        user.ID,
+					InstitutionID: institution.ID,
+					RoleID:        roleMap[d.RoleKey],
+				}
+
+				if err := db.Create(&participant).Error; err != nil {
+					return err
+				}
+			} else {
 				return err
 			}
 		}
@@ -152,9 +171,9 @@ func SeedPackages(db *gorm.DB) error {
 	log.Println("[Seeder] Seeding Packages...")
 
 	// Data Dummy Paket
-	// PERHATIKAN: Kita menggunakan intPtr() untuk membungkus angka
-	packagesData := []list_packages.Package{
+	packagesData := []models.Package{
 		{
+
 			KodeSku:          "PKG-TRIAL-001",
 			NamaPaket:        "Paket Uji Coba",
 			Harga:            intPtr(0), // Gunakan Helper
@@ -195,7 +214,7 @@ func SeedPackages(db *gorm.DB) error {
 		// Logika Idempotency
 		// FirstOrCreate tidak selalu bekerja baik dengan Pointer untuk pengecekan nilai,
 		// Tapi untuk KodeSku (String) aman.
-		var exist list_packages.Package
+		var exist models.Package
 		err := db.Where("kode_sku = ?", pkg.KodeSku).First(&exist).Error
 
 		if err == gorm.ErrRecordNotFound {
