@@ -4,6 +4,7 @@ import (
 	forgotpassword "be-wahcah-cbt/internal/modules/auth/forgot-password"
 	"be-wahcah-cbt/internal/modules/auth/login"
 	"be-wahcah-cbt/internal/modules/auth/reset_password"
+	"be-wahcah-cbt/internal/modules/auth/role"
 	"be-wahcah-cbt/internal/modules/billing/add_packages"
 	"be-wahcah-cbt/internal/modules/billing/edit_packages"
 	"be-wahcah-cbt/internal/modules/billing/list_packages"
@@ -27,7 +28,10 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 	forgotpassword.InitRoutes(api, db)
 	// Reset Password
 	reset_password.InitRoutes(api, db)
+	// list Packages
 	list_packages.InitRoutes(api, db)
+	// Get Roles
+	role.RoleRouter(api, db)
 	add_packages.InitPaketRoutes(api, db)
 	edit_packages.InitRoutes(api, db)
 	stats_packages.InitStatsRoutes(api, db)
