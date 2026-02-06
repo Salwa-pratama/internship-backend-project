@@ -1,9 +1,11 @@
-
 package login
 
 type LoginRequest struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,min=6"`
+
+	UserAgent string `json:"-"`
+	IpAddress string `json:"-"`
 }
 
 type RoleDTO struct {
@@ -29,4 +31,3 @@ type LoginResponse struct {
 	Data       LoginData `json:"data"`
 	RedirectTo string    `json:"redirect_to"`
 }
-

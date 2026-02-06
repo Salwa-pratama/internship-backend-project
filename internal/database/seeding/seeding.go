@@ -174,6 +174,7 @@ func SeedPackages(db *gorm.DB) error {
 	packagesData := []models.Package{
 
 		{
+
 			KodeSku:          "PKG-TRIAL-001",
 			NamaPaket:        "Paket Uji Coba",
 			Harga:            intPtr(0), // Gunakan Helper

@@ -24,6 +24,10 @@ func (c *Controller) Login(ctx *fiber.Ctx) error {
 		return ctx.Status(400).JSON(fiber.Map{"validation": errs})
 	}
 
+
+	req.UserAgent = ctx.Get("User-Agent")
+	req.IpAddress = ctx.IP()
+
 	res, err := c.service.Authenticate(req)
 	if err != nil {
 		return ctx.Status(401).JSON(fiber.Map{"error": err.Error()})

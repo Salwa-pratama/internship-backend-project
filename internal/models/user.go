@@ -16,4 +16,6 @@ type User struct {
 
 	// Relations ke table partisipan
 	Participants []Participant `gorm:"foreignKey:UserID"`
+
+	Sessions     []UserSession `gorm:"foreignKey:UserID"`
 }

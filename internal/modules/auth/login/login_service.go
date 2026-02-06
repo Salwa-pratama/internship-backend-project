@@ -1,10 +1,10 @@
-
 package login
 
 import (
 	"be-wahcah-cbt/internal/models"
 	"be-wahcah-cbt/internal/util"
 	"errors"
+	"time"
 )
 
 type Service interface {
@@ -25,16 +25,44 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 	if err != nil {
 		return nil, errors.New("invalid email or password")
 	}
+
 	if !util.CheckPasswordHash(req.Password, user.Password) {
 		return nil, errors.New("invalid email or password")
 	}
-	name := user.FirstName + " " + user.LastName
 
-	role, errrole := s.repo.FindRole(user.ID)
-	if errrole != nil {
-		return nil, errors.New("Cannot Find User")
+	role, errRole := s.repo.FindRole(user.ID)
+	if errRole != nil {
+		return nil, errors.New("cannot find user role")
 	}
 
+
+	rawRefreshToken, err := util.GenerateRefreshToken()
+	if err != nil {
+		return nil, errors.New("failed generate refresh token")
+	}
+
+	hashedRefreshToken := util.HashToken(rawRefreshToken)
+
+	newSession := &models.UserSession{
+		UserID:       user.ID,
+		RefreshToken: hashedRefreshToken,
+		UserAgent:    req.UserAgent, // Dari DTO
+		IpAddress:    req.IpAddress, // Dari DTO
+		ExpiresAt:    time.Now().Add(7 * 24 * time.Hour).Unix(),
+		IsRevoked:    false,
+	}
+
+	savedSession, errSession := s.repo.CreateSession(newSession)
+	if errSession != nil {
+		return nil, errors.New("failed to create login session")
+	}
+
+	accessToken, err := util.GenerateToken(user.ID, savedSession.ID)
+	if err != nil {
+		return nil, errors.New("failed generate access token")
+	}
+
+	name := user.FirstName + " " + user.LastName
 	userData := UserData{
 		Id:   user.ID,
 		Name: name,
@@ -43,37 +71,36 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 			RoleName:       role.RoleName,
 			SystemRoleName: role.SystemRoleName,
 		},
-	}
-	refreshToken, err := util.GenerateRefreshToken()
-	token, err := util.GenerateToken(user.ID)
-	if err != nil {
-		return nil, errors.New("failed generate token")
+
 	}
 
 	loginData := LoginData{
-		AccessToken:  token,
-		RefreshToken: refreshToken,
+		AccessToken:  accessToken,
+		RefreshToken: rawRefreshToken,
 		User:         userData,
 	}
 
-	var redirect_to string
+	var redirectTo string
 	switch userData.Role.SystemRoleName {
 	case "ADMIN":
-		redirect_to = "/dashboard/admin"
+		redirectTo = "/dashboard/admin"
 	case "PROKTOR":
-		redirect_to = "/dashboard/proktor"
+		redirectTo = "/dashboard/proktor"
 	case "CHAIRMAN":
-		redirect_to = "/dashboard/chairman"
+		redirectTo = "/dashboard/chairman"
 	case "STUDENT":
-		redirect_to = "/dashboard/student"
+
+		redirectTo = "/dashboard/student"
 	default:
-		return nil, errors.New("Invalid Role")
+		return nil, errors.New("invalid role assignment")
 	}
 
 	return &LoginResponse{
-		Status:  "succes",
-		Message: "Berhasil Login",
-		Data:    loginData, RedirectTo: redirect_to}, nil
+		Status:     "success",
+		Message:    "Berhasil Login",
+		Data:       loginData,
+		RedirectTo: redirectTo,
+	}, nil
 }
 
 func (s *service) RegisterUser(email, password string) error {
@@ -81,4 +108,3 @@ func (s *service) RegisterUser(email, password string) error {
 	user := models.User{Email: email, Password: hashed}
 	return s.repo.CreateUser(&user)
 }
-

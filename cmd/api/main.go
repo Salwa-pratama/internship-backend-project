@@ -2,8 +2,8 @@ package main
 
 import (
 	"be-wahcah-cbt/config"
-	"be-wahcah-cbt/internal/modules/auth/login"
-	"be-wahcah-cbt/internal/modules/billing/list_packages"
+	"be-wahcah-cbt/internal/database/migrations"
+	"be-wahcah-cbt/internal/database/seeding"
 	"be-wahcah-cbt/internal/router"
 	"log"
 	"os"
@@ -28,21 +28,18 @@ func main() {
 	db := config.NewDatabase()
 
 	log.Println("Running AutoMigrate...")
-	err := db.AutoMigrate(
-		&login.Role{},
-		&login.Permission{},
-		&login.User{},
-		&login.Institution{},
-		&login.Participant{},
-		&list_packages.Package{},
-	)
+
+
+	// migrasi setting
+	err := migrations.Migration001(db)
 	if err != nil {
 		log.Fatal("Migration failed:", err)
 	}
 
 	if appEnv == "development" {
 		log.Println("Running Seeder (Development Mode)...")
-		if err := config.SeedAll(db); err != nil {
+
+		if err := seeding.SeedAll(db); err != nil {
 			log.Printf("Warning: Seeding error: %v", err)
 		}
 	} else {

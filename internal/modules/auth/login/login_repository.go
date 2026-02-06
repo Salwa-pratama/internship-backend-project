@@ -14,6 +14,8 @@ type Repository interface {
 	// Repo Reset password
 	FindByResetToken(token string) (*models.User, error)
 	UpdatePassword(user *models.User) error
+
+	CreateSession(session *models.UserSession) (*models.UserSession, error)
 }
 
 type repository struct {
@@ -57,4 +59,12 @@ func (r *repository) FindByResetToken(token string) (*models.User, error) {
 
 func (r *repository) UpdatePassword(user *models.User) error {
 	return r.db.Save(user).Error
+}
+
+func (r *repository) CreateSession(session *models.UserSession) (*models.UserSession, error) {
+	if err := r.db.Create(session).Error; err != nil {
+		return nil, err
+	}
+
+	return session, nil
 }
