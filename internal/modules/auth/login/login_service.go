@@ -10,6 +10,7 @@ import (
 type Service interface {
 	Authenticate(req LoginRequest) (*LoginResponse, error)
 	RegisterUser(email, password string) error // Helper buat bikin user
+	CreateRefreshToken(req RefreshTokenRequest) (*RefreshTokenResponse, error)
 }
 
 type service struct {
@@ -108,3 +109,30 @@ func (s *service) RegisterUser(email, password string) error {
 	user := models.User{Email: email, Password: hashed}
 	return s.repo.CreateUser(&user)
 }
+
+// Refres token service (Bussiness Logic)
+func (s *service) CreateRefreshToken(req RefreshTokenRequest) (*RefreshTokenResponse, error) {
+	newRefreshToken, err := util.GenerateRefreshToken()
+	if err != nil {
+		return nil, errors.New("Failed Generate Refresh Token")
+	}
+	hashedRefreshToken := util.HashToken(newRefreshToken)
+	newTokenJwt, err := util.GenerateToken(0, 0)
+	if err != nil {
+		return nil, errors.New("Failed Generate Access Token")
+	}
+	// Return values
+	return &RefreshTokenResponse{
+		Status:  "success",
+		Message: "Refresh Token berhasil dibuat",
+		Data: RefreshTokenData{
+			AccessToken:  newTokenJwt,
+			RefreshToken: hashedRefreshToken,
+			TokenType:   "Bearer",
+			// akan expired dalam 1 jam
+			Expires_in:  3600,
+		},
+	}, nil
+}
+
+

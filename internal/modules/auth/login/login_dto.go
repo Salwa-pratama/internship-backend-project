@@ -31,3 +31,20 @@ type LoginResponse struct {
 	Data       LoginData `json:"data"`
 	RedirectTo string    `json:"redirect_to"`
 }
+
+// Refresh Token Data Tranfer Object
+type RefreshTokenRequest struct {
+	RefreshToken string `json:"refresh_token" validate:"required"`
+}
+
+type RefreshTokenData struct {
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
+	TokenType    string `json:"token_type"`
+	Expires_in   int    `json:"expires_in"`
+}
+type RefreshTokenResponse struct {
+	Status  string           `json:"status"`
+	Message string           `json:"message"`
+	Data    RefreshTokenData `json:"data"`
+}
