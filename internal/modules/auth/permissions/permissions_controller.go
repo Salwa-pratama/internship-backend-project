@@ -14,7 +14,6 @@ func NewPermissionController(service Service) *Controller {
 	return &Controller{service}
 }
 
-/* ===== GET ===== */
 func (c *Controller) GetPermissions(ctx *fiber.Ctx) error {
 	limit, _ := strconv.Atoi(ctx.Query("limit", "10"))
 	search := ctx.Query("search", "")
@@ -31,7 +30,6 @@ func (c *Controller) GetPermissions(ctx *fiber.Ctx) error {
 	})
 }
 
-/* ===== POST ===== */
 func (c *Controller) CreatePermission(ctx *fiber.Ctx) error {
 	var req CreatePermissionRequest
 

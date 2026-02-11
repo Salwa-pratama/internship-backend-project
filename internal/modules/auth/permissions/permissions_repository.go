@@ -18,7 +18,6 @@ func NewPermissionRepository(db *gorm.DB) Repository {
 	return &repository{db}
 }
 
-/* ===== GET ===== */
 func (r *repository) FindPermissions(limit int, search string) ([]models.Permission, int64, error) {
 	var permissions []models.Permission
 	var total int64
@@ -47,7 +46,6 @@ func (r *repository) FindPermissions(limit int, search string) ([]models.Permiss
 	return permissions, total, err
 }
 
-/* ===== POST ===== */
 func (r *repository) CreatePermission(roleID uint, permission string) error {
 	data := models.Permission{
 		RoleID:     roleID,
