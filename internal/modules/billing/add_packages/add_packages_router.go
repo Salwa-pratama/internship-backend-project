@@ -14,5 +14,5 @@ func InitPaketRoutes(router fiber.Router, db *gorm.DB) {
 	ctrl := NewAddPackagesController(svc)
 
 	billing := router.Group("/billing", middleware.Protected())
-	billing.Post("/packages", ctrl.AddPackages)
+	billing.Post("/add_packages", ctrl.AddPackages)
 }
