@@ -4,6 +4,7 @@ import "errors"
 
 type Service interface {
 	GetPermissions(limit int, search string) (*PermissionResponse, error)
+	CreatePermission(req CreatePermissionRequest) (*CreatePermissionResponse, error)
 }
 
 type service struct {
@@ -28,7 +29,6 @@ func (s *service) GetPermissions(limit int, search string) (*PermissionResponse,
 	if len(data) > 0 {
 		p := data[0]
 
-		// ambil semua permission untuk role yang sama dengan p.Role.ID
 		var perms []string
 		for _, d := range data {
 			if d.Role.ID == p.Role.ID {
@@ -42,7 +42,7 @@ func (s *service) GetPermissions(limit int, search string) (*PermissionResponse,
 				RoleName:       p.Role.RoleName,
 				SystemRoleName: p.Role.SystemRoleName,
 			},
-			Permission: perms, // array permission
+			Permission: perms,
 		}
 	}
 
@@ -64,3 +64,13 @@ func (s *service) GetPermissions(limit int, search string) (*PermissionResponse,
 	}, nil
 }
 
+func (s *service) CreatePermission(req CreatePermissionRequest) (*CreatePermissionResponse, error) {
+	if err := s.repo.CreatePermission(req.RoleID, req.Permission); err != nil {
+		return nil, errors.New("failed create permission")
+	}
+
+	return &CreatePermissionResponse{
+		Status:  "success",
+		Message: "permission created successfully",
+	}, nil
+}

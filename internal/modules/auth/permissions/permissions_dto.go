@@ -22,3 +22,13 @@ type PermissionResponse struct {
 	Data    PermissionItem `json:"data"`
 	Meta    MetaResponse   `json:"meta"`
 }
+
+type CreatePermissionRequest struct {
+	RoleID     uint   `json:"role_id" validate:"required"`
+	Permission string `json:"permission" validate:"required"`
+}
+
+type CreatePermissionResponse struct {
+	Status  string `json:"status"`
+	Message string `json:"message"`
+}
