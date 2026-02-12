@@ -1,7 +1,7 @@
 package delete_packages
 import (
 	"errors"
-	"strconv"
+	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
@@ -16,14 +16,14 @@ func NewDeletePackagesController(service DeletePackagesService) *DeletePackagesC
 	}
 }
 func (c *DeletePackagesController) Delete(ctx *fiber.Ctx) error {
-	KodeSku := string.TrimSpace(ctx.Params("kode_sku"))
+	KodeSku := strings.TrimSpace(ctx.Params("kode_sku"))
 	if KodeSku == "" {
 		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"status": "error",
-			"massage": "kode_sku is required"
+			"massage": "kode_sku is required",
 		})
 	}
-	err = c.service.DeleteByKodeSKU(KodeSku)
+	err := c.service.DeleteByKodeSKU(KodeSku)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return ctx.Status(fiber.StatusNotFound).JSON(fiber.Map{
