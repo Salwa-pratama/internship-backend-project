@@ -4,6 +4,7 @@ import (
 	"be-wahcah-cbt/internal/models"
 	"be-wahcah-cbt/internal/util"
 	"errors"
+	"fmt"
 	"time"
 )
 
@@ -36,13 +37,16 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 		return nil, errors.New("cannot find user role")
 	}
 
-
+	// Revoke user session sebelumnya
+	_= s.repo.DeleteSessionByUserID(user.ID)
 	rawRefreshToken, err := util.GenerateRefreshToken()
 	if err != nil {
 		return nil, errors.New("failed generate refresh token")
 	}
 
+	fmt.Println("Token Tidak terhash : ",rawRefreshToken)
 	hashedRefreshToken := util.HashToken(rawRefreshToken)
+	fmt.Println("Refresh Token ter hash : ",hashedRefreshToken)
 
 	newSession := &models.UserSession{
 		UserID:       user.ID,
@@ -90,7 +94,6 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 	case "CHAIRMAN":
 		redirectTo = "/dashboard/chairman"
 	case "STUDENT":
-
 		redirectTo = "/dashboard/student"
 	default:
 		return nil, errors.New("invalid role assignment")
@@ -112,27 +115,57 @@ func (s *service) RegisterUser(email, password string) error {
 
 // Refres token service (Bussiness Logic)
 func (s *service) CreateRefreshToken(req RefreshTokenRequest) (*RefreshTokenResponse, error) {
+
+	hashedToken := util.HashToken(req.RefreshToken)
+	fmt.Println("Hasil Cecked hash baru : ",hashedToken)
+	// Cari session
+	session, err := s.repo.FindByRefreshToken(hashedToken)
+	if err != nil {
+		return nil, errors.New("invalid refresh token")
+	}
+
+	// Cek revoked
+	if session.IsRevoked {
+		return nil, errors.New("refresh token revoked")
+	}
+
+	// Cek expired
+	if time.Now().Unix() > session.ExpiresAt {
+		return nil, errors.New("refresh token expired")
+	}
+
+	// Generate refresh token baru (rotation)
 	newRefreshToken, err := util.GenerateRefreshToken()
 	if err != nil {
-		return nil, errors.New("Failed Generate Refresh Token")
+		return nil, errors.New("failed generate refresh token")
 	}
-	hashedRefreshToken := util.HashToken(newRefreshToken)
-	newTokenJwt, err := util.GenerateToken(0, 0)
+
+	newHashed := util.HashToken(newRefreshToken)
+	newExpiry := time.Now().Add(7 * 24 * time.Hour).Unix()
+
+	// Update session
+	err = s.repo.UpdateRefreshToken(req.RefreshToken, newHashed, newExpiry)
 	if err != nil {
-		return nil, errors.New("Failed Generate Access Token")
+		return nil, errors.New("failed update session")
 	}
-	// Return values
+
+	// Generate access token pakai userID + sessionID
+	accessToken, err := util.GenerateToken(session.UserID, session.ID)
+	if err != nil {
+		return nil, errors.New("failed generate access token")
+	}
+
 	return &RefreshTokenResponse{
 		Status:  "success",
-		Message: "Refresh Token berhasil dibuat",
+		Message: "Refresh token berhasil diperbarui",
 		Data: RefreshTokenData{
-			AccessToken:  newTokenJwt,
-			RefreshToken: hashedRefreshToken,
-			TokenType:   "Bearer",
-			// akan expired dalam 1 jam
-			Expires_in:  3600,
+			AccessToken:  accessToken,
+			RefreshToken: newHashed,
+			TokenType:    "Bearer",
+			Expires_in:   newExpiry,
 		},
 	}, nil
 }
+
 
 

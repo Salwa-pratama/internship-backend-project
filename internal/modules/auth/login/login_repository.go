@@ -15,7 +15,13 @@ type Repository interface {
 	FindByResetToken(token string) (*models.User, error)
 	UpdatePassword(user *models.User) error
 
+	// Session repository
 	CreateSession(session *models.UserSession) (*models.UserSession, error)
+	RevokeSessionByUserID(userID uint) error
+	DeleteSessionByUserID(userID uint) error
+	UpdateRefreshToken(oldHashedToken string, newHashedToken string, newExpiry int64,) error
+	FindByRefreshToken(hashedToken string) (*models.UserSession, error)
+
 }
 
 type repository struct {
@@ -67,4 +73,43 @@ func (r *repository) CreateSession(session *models.UserSession) (*models.UserSes
 	}
 
 	return session, nil
+}
+
+func (r *repository) RevokeSessionByUserID(userID uint) error {
+	return r.db.Model(&models.UserSession{}).
+			Where("user_id = ? ", userID).
+			Update("is_revoked", true).Error
+}
+
+func (r *repository) DeleteSessionByUserID(userID uint) error {
+	return r.db.
+		Unscoped().
+		Where("user_id = ?", userID).
+		Delete(&models.UserSession{}).Error
+}
+
+func (r *repository) UpdateRefreshToken(
+	oldHashedToken string,
+	newHashedToken string,
+	newExpiry int64,
+) error {
+	return r.db.Model(&models.UserSession{}).
+		Where("refresh_token = ?", oldHashedToken).
+		Updates(map[string]interface{}{
+			"refresh_token": newHashedToken,
+			"expires_at":    newExpiry,
+		}).Error
+}
+
+func (r *repository) FindByRefreshToken(hashedToken string) (*models.UserSession, error) {
+	var session models.UserSession
+	err := r.db.
+		Where("refresh_token = ?", hashedToken).
+		First(&session).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &session, nil
 }

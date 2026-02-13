@@ -47,10 +47,11 @@ func (c *Controller) RefreshToken(ctx *fiber.Ctx) error {
 	if err := ctx.BodyParser(&req); err != nil {
 		return ctx.Status(400).JSON(fiber.Map{"error": "Invalid JSON"})
 	}
+
 	res , err := c.service.CreateRefreshToken(req)
+
 	if err != nil {
 		return ctx.Status(401).JSON(fiber.Map{"error": err.Error()})
 	}
-
 	return ctx.JSON(res)
 }
