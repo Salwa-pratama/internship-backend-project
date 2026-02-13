@@ -7,8 +7,8 @@ package edit_packages
 // - status menggunakan integer (0 / 1)
 type UpdatePackageRequest struct {
 	NamaPaket        string `json:"nama_paket" validate:"required"`
-	Harga            int    `json:"harga" validate:"required,gte=0"`
-	KesempatanRemidi int    `json:"kesempatan_remidi" validate:"required,gte=0"`
+	Harga            int    `json:"harga" validate:"gte=0"`
+	KesempatanRemidi int    `json:"kesempatan_remidi" validate:"gte=0"`
 	Status           int    `json:"status" validate:"required,oneof=0 1"`
 }
 
