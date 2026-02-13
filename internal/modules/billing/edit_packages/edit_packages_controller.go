@@ -19,7 +19,7 @@ func NewEditPackagesController(service Service) *Controller {
 
 // UpdatePackage handles PUT /billing/packages/:id
 func (c *Controller) UpdatePackage(ctx *fiber.Ctx) error {
-	kodeSKU := ctx.Params("id")
+	kodeSKU := ctx.Params("kode_sku")
 
 	var req UpdatePackageRequest
 	if err := ctx.BodyParser(&req); err != nil {
@@ -37,7 +37,7 @@ func (c *Controller) UpdatePackage(ctx *fiber.Ctx) error {
 		return ctx.Status(500).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	return ctx.JSON(PackageResponse{
+	return ctx.JSON(UpdatePackageResponse{
 		Status:  "success",
 		Message: "Paket berhasil diperbarui",
 	})

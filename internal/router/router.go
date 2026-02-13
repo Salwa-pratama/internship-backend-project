@@ -39,7 +39,7 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 	// Get Roles
 	role.RoleRouter(api, db)
 	add_packages.InitPaketRoutes(api, db)
-	edit_packages.InitRoutes(api, db)
+
 	stats_packages.InitStatsRoutes(api, db)
 	delete_packages.InitRoutes(api, db)
 }
