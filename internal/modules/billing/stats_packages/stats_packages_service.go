@@ -25,10 +25,7 @@ func (s *service) GetPackageStats() (*PackageStatisticsResponse, error) {
 		return nil, errors.New("gagal mengambil paket aktif")
 	}
 
-	sold, err := s.repo.SumSoldCount()
-	if err != nil {
-		return nil, errors.New("gagal mengambil total penjualan paket")
-	}
+	sold := int64(0) 
 
 	return &PackageStatisticsResponse{
 		TotalPackages:  total,
