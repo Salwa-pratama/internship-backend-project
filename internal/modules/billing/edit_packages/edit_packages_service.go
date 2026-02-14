@@ -16,7 +16,7 @@ type service struct {
 }
 
 // NewEditPackageService creates a new package service instance
-func NewEditPackageService(repo list_packages.Repository) Service {
+func NewEditPackagesService(repo list_packages.Repository) Service {
 	return &service{repo: repo}
 }
 
@@ -27,16 +27,20 @@ func (s *service) UpdatePackage(kodeSKU string, req UpdatePackageRequest) error 
 		return err
 	}
 
-	// 2. Map DTO ke Model
-	statusBool := req.Status == "active"
+	// 2. Mapping status int (0/1) -> bool
+	statusBool := req.Status == 1
+
+	// 3. Mapping DTO -> model
+	harga := req.Harga
+	remidi := req.KesempatanRemidi
 
 	pkg := &models.Package{
 		NamaPaket:        req.NamaPaket,
-		Harga:            req.Harga,
-		KesempatanRemidi: req.KesempatanRemidi,
+		Harga:            &harga,
+		KesempatanRemidi: &remidi,
 		Status:           statusBool,
 	}
 
-	// 3. Kirim ke Repo untuk update
+	// 4. Update berdasarkan kode_sku
 	return s.repo.Update(kodeSKU, pkg)
 }
