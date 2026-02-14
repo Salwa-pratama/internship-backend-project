@@ -10,13 +10,12 @@ import (
 
 // InitRoutes initializes package routes
 func InitRoutes(api fiber.Router, db *gorm.DB) {
-	// Wire up dependencies
 	repo := list_packages.ListPackagesRepository(db)
-	service := NewEditPackageService(repo)
+	service := NewEditPackagesService(repo)
 	controller := NewEditPackagesController(service)
 
 	billing := api.Group("/billing")
 
-	// TODO: Add middleware.Protected() when auth is implemented
-	billing.Put("/packages/:id", middleware.Protected(), controller.UpdatePackage)
+	// PUT /billing/packages/{kode_sku}
+	billing.Put("/packages/:kode_sku", middleware.Protected(), controller.UpdatePackage)
 }
