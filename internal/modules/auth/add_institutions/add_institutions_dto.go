@@ -1,4 +1,4 @@
-package institutions
+package add_institutions
 
 type CreateInstitutionRequest struct {
 	Name     string `json:"name" validate:"required"`

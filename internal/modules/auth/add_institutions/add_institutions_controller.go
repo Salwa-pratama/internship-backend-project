@@ -1,4 +1,4 @@
-package institutions
+package add_institutions
 
 import (
 	"be-wahcah-cbt/internal/util"

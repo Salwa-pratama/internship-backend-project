@@ -10,6 +10,7 @@ import (
 	"be-wahcah-cbt/internal/modules/billing/edit_packages"
 	"be-wahcah-cbt/internal/modules/billing/list_packages"
 	stats_packages "be-wahcah-cbt/internal/modules/billing/stats_packages"
+	"be-wahcah-cbt/internal/modules/auth/add_institutions"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
@@ -38,4 +39,6 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 	add_packages.InitPaketRoutes(api, db)
 	edit_packages.InitRoutes(api, db)
 	stats_packages.InitStatsRoutes(api, db)
+	add_institutions.InitRoutes(api, db)
+	
 }
