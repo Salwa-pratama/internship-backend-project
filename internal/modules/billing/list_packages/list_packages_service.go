@@ -40,11 +40,23 @@ func (s *service) GetList(req ListPackagesRequest) (ListPackagesResponse, error)
 	// mapping entity -> response DTO
 	data := make([]PackageResponse, 0, len(items))
 	for _, p := range items {
+		// 1. Handle Harga (Pointer to Value)
+		var harga int
+		if p.Harga != nil {
+			harga = *p.Harga // Ambil nilainya jika tidak nil
+		}
+
+		// 2. Handle KesempatanRemidi (Pointer to Value)
+		var remidi int
+		if p.KesempatanRemidi != nil {
+			remidi = *p.KesempatanRemidi
+		}
+
 		data = append(data, PackageResponse{
 			KodeSku:          p.KodeSku,
 			NamaPaket:        p.NamaPaket,
-			Harga:            p.Harga,
-			KesempatanRemidi: p.KesempatanRemidi,
+			Harga:            harga,  // Masukkan variabel int yang sudah aman
+			KesempatanRemidi: remidi, // Masukkan variabel int yang sudah aman
 			Status:           p.Status,
 		})
 	}
