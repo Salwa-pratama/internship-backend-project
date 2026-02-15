@@ -1,4 +1,4 @@
-package add_institutions // Nama package harus sesuai folder
+package add_institutions 
 
 import (
 	"github.com/gofiber/fiber/v2"
@@ -8,8 +8,8 @@ import (
 func InitRoutes(router fiber.Router, db *gorm.DB) {
 	// 1. Inisialisasi semua Repository yang dibutuhkan service
 	repo := NewRepository(db)
-	participantRepo := NewParticipantRepository(db) // Pastikan fungsi ini ada
-	roleRepo := NewRoleRepository(db)               // Pastikan fungsi ini ada
+	participantRepo := NewParticipantRepository(db) 
+	roleRepo := NewRoleRepository(db)               
 
 	// 2. Inisialisasi Service dengan semua repo tadi
 	service := NewService(db, repo, participantRepo, roleRepo)

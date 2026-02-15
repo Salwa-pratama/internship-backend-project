@@ -26,9 +26,7 @@ func (c *Controller) Create(ctx *fiber.Ctx) error {
 		return ctx.Status(400).JSON(fiber.Map{"validation": errs})
 	}
 
-	// 3. Ambil User ID dari Locals
-	// Di main, biasanya userID disimpan di Locals oleh Middleware JWT.
-	// Kita gunakan type assertion .(uint) agar sesuai dengan parameter Service.
+
 	userID := ctx.Locals("user_id").(uint)
 
 	// 4. Mapping ke DTO
@@ -45,9 +43,6 @@ func (c *Controller) Create(ctx *fiber.Ctx) error {
 		return ctx.Status(400).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	// 6. Response Sukses
-	// Catatan: Di main, login mengembalikan ctx.JSON(res). 
-	// Karena CreateInstitution tidak mengembalikan data (hanya error), 
-	// maka menggunakan fiber.Map untuk pesan sukses sudah benar.
+
 	return ctx.JSON(fiber.Map{"message": "institution created successfully"})
 }
