@@ -37,16 +37,16 @@ func (s *service) Authenticate(req LoginRequest) (*LoginResponse, error) {
 		return nil, errors.New("cannot find user role")
 	}
 
-	// Revoke user session sebelumnya
+	// Revoke / hapus user session sebelumnya
 	_= s.repo.DeleteSessionByUserID(user.ID)
 	rawRefreshToken, err := util.GenerateRefreshToken()
 	if err != nil {
 		return nil, errors.New("failed generate refresh token")
 	}
-
-	fmt.Println("Token Tidak terhash : ",rawRefreshToken)
+	// Untuk keperluan debugging
+	// fmt.Println("Token Tidak terhash : ",rawRefreshToken)
 	hashedRefreshToken := util.HashToken(rawRefreshToken)
-	fmt.Println("Refresh Token ter hash : ",hashedRefreshToken)
+	// fmt.Println("Refresh Token ter hash : ",hashedRefreshToken)
 
 	newSession := &models.UserSession{
 		UserID:       user.ID,
@@ -144,10 +144,14 @@ func (s *service) CreateRefreshToken(req RefreshTokenRequest) (*RefreshTokenResp
 	newExpiry := time.Now().Add(7 * 24 * time.Hour).Unix()
 
 	// Update session
-	err = s.repo.UpdateRefreshToken(req.RefreshToken, newHashed, newExpiry)
+	err = s.repo.UpdateRefreshToken(hashedToken, newHashed, newExpiry)
+	// Untuk keperluan debug
+	// fmt.Println("isi error : ", err)
+
 	if err != nil {
-		return nil, errors.New("failed update session")
+		return nil, errors.New("Failed refresh, invalid refresh token")
 	}
+
 
 	// Generate access token pakai userID + sessionID
 	accessToken, err := util.GenerateToken(session.UserID, session.ID)
@@ -160,7 +164,7 @@ func (s *service) CreateRefreshToken(req RefreshTokenRequest) (*RefreshTokenResp
 		Message: "Refresh token berhasil diperbarui",
 		Data: RefreshTokenData{
 			AccessToken:  accessToken,
-			RefreshToken: newHashed,
+			RefreshToken: newRefreshToken,
 			TokenType:    "Bearer",
 			Expires_in:   newExpiry,
 		},

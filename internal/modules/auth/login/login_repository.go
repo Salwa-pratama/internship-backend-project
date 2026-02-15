@@ -2,6 +2,7 @@ package login
 
 import (
 	"be-wahcah-cbt/internal/models"
+	"errors"
 
 	"gorm.io/gorm"
 )
@@ -93,12 +94,20 @@ func (r *repository) UpdateRefreshToken(
 	newHashedToken string,
 	newExpiry int64,
 ) error {
-	return r.db.Model(&models.UserSession{}).
+	result := r.db.Model(&models.UserSession{}).
 		Where("refresh_token = ?", oldHashedToken).
 		Updates(map[string]interface{}{
 			"refresh_token": newHashedToken,
 			"expires_at":    newExpiry,
-		}).Error
+		})
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected == 0 {
+			return errors.New("Session tidak ditemukan")
+		}
+
+		return nil
 }
 
 func (r *repository) FindByRefreshToken(hashedToken string) (*models.UserSession, error) {
