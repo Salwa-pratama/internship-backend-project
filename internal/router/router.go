@@ -1,17 +1,17 @@
 package router
 
 import (
+	"be-wahcah-cbt/internal/modules/auth/add_institutions"
+	"be-wahcah-cbt/internal/modules/auth/add_permissions"
 	forgotpassword "be-wahcah-cbt/internal/modules/auth/forgot-password"
 	"be-wahcah-cbt/internal/modules/auth/login"
-	"be-wahcah-cbt/internal/modules/auth/permissions"
 	"be-wahcah-cbt/internal/modules/auth/reset_password"
 	"be-wahcah-cbt/internal/modules/auth/role"
 	"be-wahcah-cbt/internal/modules/billing/add_packages"
 	"be-wahcah-cbt/internal/modules/billing/delete_packages"
 	"be-wahcah-cbt/internal/modules/billing/edit_packages"
 	"be-wahcah-cbt/internal/modules/billing/list_packages"
-
-	"be-wahcah-cbt/internal/modules/billing/stats_packages"
+	stats_packages "be-wahcah-cbt/internal/modules/billing/stats_packages"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
@@ -35,11 +35,13 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 	list_packages.InitRoutes(api, db)
 
 	// Permissions
-	permissions.InitRoutes(api, db)
+	add_permissions.InitRoutes(api, db)
 	// Get Roles
 	role.RoleRouter(api, db)
 	add_packages.InitPaketRoutes(api, db)
 
 	stats_packages.InitStatsRoutes(api, db)
 	delete_packages.InitRoutes(api, db)
+	add_institutions.InitRoutes(api, db)
+
 }

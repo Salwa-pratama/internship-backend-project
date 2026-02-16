@@ -19,14 +19,11 @@ func (c *Controller) Login(ctx *fiber.Ctx) error {
 	if err := ctx.BodyParser(&req); err != nil {
 		return ctx.Status(400).JSON(fiber.Map{"error": "Invalid JSON"})
 	}
-
 	if errs := util.ValidateStruct(req); errs != nil {
 		return ctx.Status(400).JSON(fiber.Map{"validation": errs})
 	}
-
 	req.UserAgent = ctx.Get("User-Agent")
 	req.IpAddress = ctx.IP()
-
 	res, err := c.service.Authenticate(req)
 	if err != nil {
 		return ctx.Status(401).JSON(fiber.Map{"error": err.Error()})
@@ -41,4 +38,20 @@ func (c *Controller) RegisterTest(ctx *fiber.Ctx) error {
 	ctx.BodyParser(&req)
 	c.service.RegisterUser(req.Email, req.Password)
 	return ctx.JSON(fiber.Map{"message": "User created"})
+}
+
+
+// Refresh token Controller
+func (c *Controller) RefreshToken(ctx *fiber.Ctx) error {
+	var req RefreshTokenRequest
+	if err := ctx.BodyParser(&req); err != nil {
+		return ctx.Status(400).JSON(fiber.Map{"error": "Invalid JSON"})
+	}
+
+	res , err := c.service.CreateRefreshToken(req)
+
+	if err != nil {
+		return ctx.Status(401).JSON(fiber.Map{"error": err.Error()})
+	}
+	return ctx.JSON(res)
 }
