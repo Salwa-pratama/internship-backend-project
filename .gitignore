@@ -10,6 +10,7 @@ main.exe
 *.dylib
 *.test
 debug
+/uploads/logos/
 
 # --- Go Modules ---
 /vendor/
