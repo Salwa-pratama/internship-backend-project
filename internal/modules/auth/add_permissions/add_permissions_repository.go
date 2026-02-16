@@ -1,13 +1,14 @@
-package permissions
+package add_permissions
 
 import (
 	"be-wahcah-cbt/internal/models"
+
 	"gorm.io/gorm"
 )
 
 type Repository interface {
-	// Model Permission dari models
 	FindPermissions(limit int, search string) ([]models.Permission, int64, error)
+	CreatePermission(roleID uint, permission string) error
 }
 
 type repository struct {
@@ -44,4 +45,13 @@ func (r *repository) FindPermissions(limit int, search string) ([]models.Permiss
 		Find(&permissions).Error
 
 	return permissions, total, err
+}
+
+func (r *repository) CreatePermission(roleID uint, permission string) error {
+	data := models.Permission{
+		RoleID:     roleID,
+		Permission: permission,
+	}
+
+	return r.db.Create(&data).Error
 }
