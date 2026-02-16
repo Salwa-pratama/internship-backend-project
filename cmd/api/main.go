@@ -29,6 +29,7 @@ func main() {
 
 	log.Println("Running AutoMigrate...")
 
+
 	// migrasi setting
 	err := migrations.Migration001(db)
 	if err != nil {
@@ -37,6 +38,7 @@ func main() {
 
 	if appEnv == "development" {
 		log.Println("Running Seeder (Development Mode)...")
+
 		if err := seeding.SeedAll(db); err != nil {
 			log.Printf("Warning: Seeding error: %v", err)
 		}

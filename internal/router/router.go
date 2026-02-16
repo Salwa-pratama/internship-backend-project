@@ -32,12 +32,13 @@ func SetupRoutes(app *fiber.App, db *gorm.DB) {
 	reset_password.InitRoutes(api, db)
 	// list Packages
 	list_packages.InitRoutes(api, db)
+
 	// Permissions
 	permissions.InitRoutes(api, db)
 	// Get Roles
 	role.RoleRouter(api, db)
 	add_packages.InitPaketRoutes(api, db)
-	edit_packages.InitRoutes(api, db)
+
 	stats_packages.InitStatsRoutes(api, db)
 	add_institutions.InitRoutes(api, db)
 	

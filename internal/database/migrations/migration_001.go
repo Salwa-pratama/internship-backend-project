@@ -6,6 +6,7 @@ import (
 	"gorm.io/gorm"
 )
 
+
 func Migration001(db *gorm.DB) error {
 	err := db.AutoMigrate(
 		&models.Role{},
@@ -16,6 +17,5 @@ func Migration001(db *gorm.DB) error {
 		&models.Package{},
 		&models.UserSession{},
 	)
-
 	return err
 }

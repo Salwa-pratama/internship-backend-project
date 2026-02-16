@@ -172,6 +172,7 @@ func SeedPackages(db *gorm.DB) error {
 
 	// Data Dummy Paket
 	packagesData := []models.Package{
+
 		{
 
 			KodeSku:          "PKG-TRIAL-001",

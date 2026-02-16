@@ -6,12 +6,12 @@ import (
 	"gorm.io/gorm"
 )
 
-// Interface yang dibutuhkan service add_packages
+
 type Repository interface {
 	CreatePackage(p *models.Package) (*models.Package, error)
 }
 
-// Adapter: pakai DB langsung untuk Create, tapi tetap bisa coexist dengan list_packages
+
 type repository struct {
 	db *gorm.DB
 }
