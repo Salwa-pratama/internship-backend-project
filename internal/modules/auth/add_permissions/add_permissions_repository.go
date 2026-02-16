@@ -1,7 +1,8 @@
-package permissions
+package add_permissions
 
 import (
 	"be-wahcah-cbt/internal/models"
+
 	"gorm.io/gorm"
 )
 

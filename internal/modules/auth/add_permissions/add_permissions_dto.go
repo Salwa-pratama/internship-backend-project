@@ -1,4 +1,4 @@
-package permissions
+package add_permissions
 
 type RoleDTO struct {
 	ID             uint   `json:"id_role"`
@@ -7,8 +7,8 @@ type RoleDTO struct {
 }
 
 type PermissionItem struct {
-	Role       RoleDTO `json:"role"`
-	Permission []string  `json:"permission"`
+	Role       RoleDTO  `json:"role"`
+	Permission []string `json:"permission"`
 }
 
 type MetaResponse struct {
@@ -19,8 +19,8 @@ type MetaResponse struct {
 }
 
 type PermissionResponse struct {
-	Data    PermissionItem `json:"data"`
-	Meta    MetaResponse   `json:"meta"`
+	Data PermissionItem `json:"data"`
+	Meta MetaResponse   `json:"meta"`
 }
 
 type CreatePermissionRequest struct {

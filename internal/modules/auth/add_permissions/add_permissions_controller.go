@@ -1,4 +1,4 @@
-package permissions
+package add_permissions
 
 import (
 	"strconv"

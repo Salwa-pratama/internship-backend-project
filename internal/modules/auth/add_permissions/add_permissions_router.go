@@ -1,4 +1,4 @@
-package permissions
+package add_permissions
 
 import (
 	"be-wahcah-cbt/internal/middleware"
@@ -14,5 +14,5 @@ func InitRoutes(router fiber.Router, db *gorm.DB) {
 
 	auth := router.Group("/auth")
 	auth.Get("/permissions", middleware.Protected(), ctrl.GetPermissions)
-	auth.Post("/roles", middleware.Protected(), ctrl.CreatePermission)
+	auth.Post("/permissions", middleware.Protected(), ctrl.CreatePermission)
 }
