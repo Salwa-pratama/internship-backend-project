@@ -1,29 +1,29 @@
 package add_institutions
 
-import "gorm.io/gorm"
+import (
+	"be-wahcah-cbt/internal/models"
 
+	"gorm.io/gorm"
+)
+
+// Repository interface mendefinisikan kontrak method yang tersedia
 type Repository interface {
-	Create(tx *gorm.DB, institution *Institution) error
-	FindByName(tx *gorm.DB, name string) (*Institution, error)
+	Create(institution *models.Institution) error
 }
 
+// repository struct menyimpan koneksi database
 type repository struct {
 	db *gorm.DB
 }
 
-func NewRepository(db *gorm.DB) Repository {
-	return &repository{db: db}
+// NewInstitutionRepository adalah constructor untuk menginisialisasi repository
+func NewInstitutionRepository(db *gorm.DB) Repository {
+	return &repository{db}
 }
 
-func (r *repository) Create(tx *gorm.DB, institution *Institution) error {
-	return tx.Create(institution).Error
-}
-
-func (r *repository) FindByName(tx *gorm.DB, name string) (*Institution, error) {
-	var inst Institution
-	err := tx.Where("name = ?", name).First(&inst).Error
-	if err != nil {
-		return nil, err
-	}
-	return &inst, nil
+// Create berfungsi untuk menyimpan data institution baru ke database
+func (r *repository) Create(institution *models.Institution) error {
+	// gorm.Model akan otomatis mengisi CreatedAt
+	// Field ID juga akan terisi otomatis ke variable 'institution' setelah berhasil disimpan
+	return r.db.Create(institution).Error
 }

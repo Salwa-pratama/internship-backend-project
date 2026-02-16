@@ -1,22 +1,18 @@
-package add_institutions 
+package add_institutions
 
 import (
+	"be-wahcah-cbt/internal/middleware"
+
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
 )
 
 func InitRoutes(router fiber.Router, db *gorm.DB) {
-	// 1. Inisialisasi semua Repository yang dibutuhkan service
-	repo := NewRepository(db)
-	participantRepo := NewParticipantRepository(db) 
-	roleRepo := NewRoleRepository(db)               
+	repo := NewInstitutionRepository(db)
+	svc := NewInstitutionService(repo)
+	ctrl := NewInstitutionController(svc)
 
-	// 2. Inisialisasi Service dengan semua repo tadi
-	service := NewService(db, repo, participantRepo, roleRepo)
+	auth := router.Group("/auth")
 
-	// 3. Inisialisasi Controller
-	controller := NewInstitutionController(service)
-
-	// 4. Daftarkan Route
-	router.Post("/add-institutions", controller.Create)
+	auth.Post("/add-institutions", middleware.Protected(), ctrl.Create)
 }

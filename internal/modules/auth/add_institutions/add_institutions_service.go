@@ -1,68 +1,47 @@
 package add_institutions
 
 import (
-	"errors"
-
-	"gorm.io/gorm"
+	"be-wahcah-cbt/internal/models"
 )
 
 type Service interface {
-	CreateInstitution(input CreateInstitutionDTO, userID uint) error
+	CreateInstitution(req CreateInstitutionDTO, userID uint) error
 }
 
 type service struct {
-	db              *gorm.DB
-	institutionRepo Repository
-	participantRepo ParticipantRepository
-	roleRepo        RoleRepository
+	repo Repository
 }
 
-func NewService(
-	db *gorm.DB,
-	institutionRepo Repository,
-	participantRepo ParticipantRepository,
-	roleRepo RoleRepository,
-) Service {
-	return &service{
-		db:              db,
-		institutionRepo: institutionRepo,
-		participantRepo: participantRepo,
-		roleRepo:        roleRepo,
+func NewInstitutionService(repo Repository) Service {
+	return &service{repo}
+}
+
+func (s *service) CreateInstitution(req CreateInstitutionDTO, userID uint) error {
+
+	// Handle Default Status
+	status := req.Status
+	if status == "" {
+		status = "ACTIVE"
 	}
-}
 
-func (s *service) CreateInstitution(input CreateInstitutionDTO, userID uint) error {
-	return s.db.Transaction(func(tx *gorm.DB) error {
+	// Handle Default Logo (Jika controller mengirim string kosong)
+	logo := req.Logo
+	if logo == "" {
+		logo = "default.png"
+	}
 
-		// 1. Create institution
-		institution := Institution{
-			Name:     input.Name,
-			Category: input.Category,
-			Alamat:   input.Alamat,
-			NoWA:     input.NoWA,
-		}
+	// Mapping ke Model
+	institution := models.Institution{
+		Name:     req.Name,
+		Category: req.Category,
+		Alamat:   req.Alamat,
+		NomorWa:  req.NoWA,
+		Status:   status,
+		Logo:     logo, // Simpan nama filenya saja di DB
+	}
 
-		if err := s.institutionRepo.Create(tx, &institution); err != nil {
-			return err
-		}
-
-		// 2. Ambil role CHAIRMAN (system role)
-		role, err := s.roleRepo.FindBySystemName(tx, "CHAIRMAN")
-		if err != nil {
-			return errors.New("role CHAIRMAN not found, please seed roles first")
-		}
-
-		// 3. Jadikan user sebagai chairman di institusi ini
-		participant := Participant{
-			UserID:        userID,
-			InstitutionID: institution.ID,
-			RoleID:        role.ID,
-		}
-
-		if err := s.participantRepo.Create(tx, &participant); err != nil {
-			return err
-		}
-
-		return nil
-	})
+	if err := s.repo.Create(&institution); err != nil {
+		return err
+	}
+	return nil
 }

@@ -54,6 +54,7 @@ func main() {
 	}
 
 	app := fiber.New(fiberConfig)
+	app.Static("/uploads", "./uploads")
 
 	var allowOrigins string
 
